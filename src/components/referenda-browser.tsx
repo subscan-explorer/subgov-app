@@ -1,17 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Button, Input, Select } from "@/components/ui";
 import { useChainHref } from "@/hooks/use-chain-href";
 import { cn } from "@/lib/utils";
 
 type Filter = { key: string; label: string };
 
-/**
- * Status chips, track filter and "Go to #" for the referenda list. Navigation runs in a transition so the
- * list dims while the next filter loads, and the active chip is scrolled into view on phones.
- */
+/** Status and track filters with URL-backed navigation and loading feedback. */
 export function ReferendaBrowser({
   path = "/referenda/",
   filters,
@@ -30,19 +27,11 @@ export function ReferendaBrowser({
   const router = useRouter();
   const chainHref = useChainHref();
   const [pending, startTransition] = useTransition();
-  const [target, setTarget] = useState<string | null>(null);
   const [jump, setJump] = useState("");
   const [jumpError, setJumpError] = useState<string | null>(null);
-  const rowRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    rowRef.current?.querySelector<HTMLElement>("[aria-current='page']")?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [status]);
-
   const go = (next: { status?: string; track?: number | null }) => {
     const nextStatus = next.status ?? status;
     const nextTrack = next.track === undefined ? track : next.track;
-    setTarget(next.status ?? null);
     startTransition(() => {
       router.push(chainHref(path, {
         status: nextStatus === "all" ? undefined : nextStatus,
@@ -54,20 +43,19 @@ export function ReferendaBrowser({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        {filters.length ? <div ref={rowRef} role="group" aria-label="Filter by status" className="filter-row min-w-0 flex-1">
-          {filters.map((f) => (
-            <Button
-              key={f.key}
-              size="sm"
-              variant={status === f.key ? "brass" : "ghost"}
-              aria-current={status === f.key ? "page" : undefined}
-              aria-busy={pending && target === f.key ? true : undefined}
-              onClick={() => go({ status: f.key })}
+        {filters.length ? (
+          <label className="flex items-center gap-2 text-xs text-mute">
+            <span className="sr-only sm:not-sr-only">Status</span>
+            <Select
+              aria-label="Filter by status"
+              className="!h-9 w-auto !rounded-full !text-[13px]"
+              value={status}
+              onChange={(event) => go({ status: event.target.value })}
             >
-              {f.label}
-            </Button>
-          ))}
-        </div> : null}
+              {filters.map((filter) => <option key={filter.key} value={filter.key}>{filter.key === "all" ? "All statuses" : filter.label}</option>)}
+            </Select>
+          </label>
+        ) : null}
         {tracks.length ? (
           <label className="flex items-center gap-2 text-xs text-mute">
             <span className="sr-only sm:not-sr-only">Track</span>

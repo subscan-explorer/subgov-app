@@ -92,9 +92,9 @@ export default async function Page({
         </Panel>
       ) : null}
       <section>
-        <SectionHeader title="Supporters" meta={supporters.length ? `${supporters.length.toLocaleString()} indexed` : undefined} />
+        <SectionHeader title="Supporters" meta={supporters.length ? `${supporters.length.toLocaleString()} on record` : undefined} />
         {supporters.length === 0 ? (
-          <DataNotice kind="empty" title="No active delegations">Nobody is delegating to this account on the indexed tracks yet.</DataNotice>
+          <DataNotice kind="empty" title="No active delegations">No active delegations found for this account on the available tracks.</DataNotice>
         ) : (
           <Panel className="divide-y divide-line">
             {supporters.map((s, i) => {

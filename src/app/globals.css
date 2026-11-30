@@ -270,6 +270,7 @@ main#main-content { transition: opacity var(--dur-base) var(--ease-out); }
   --ov-prep: #c9ccd8;
   --ov-other: #e1e3ea;
   --ov-aye: #5fb31a;
+  --ov-approval-bar: #478b12;
   --ov-nay: #f2706b;
   --ov-accent-grad: linear-gradient(340.88deg, rgba(254, 56, 118, 0.519832) 8.41%, #D030DD 91.59%);
   --ov-accent-soft: #fbe9f7;
@@ -295,6 +296,7 @@ main#main-content { transition: opacity var(--dur-base) var(--ease-out); }
   --ov-prep: #5d5c68;
   --ov-other: #403f49;
   --ov-aye: #7fcf38;
+  --ov-approval-bar: #7fcf38;
   --ov-nay: #ff8a85;
   --ov-accent-soft: rgba(208, 48, 221, 0.2);
   --ov-accent-ink: #f3b0f7;
@@ -384,9 +386,9 @@ main#main-content { transition: opacity var(--dur-base) var(--ease-out); }
 .ov-ref-line span { position: absolute; top: -20px; right: 0; color: var(--ov-faint); font-size: 11px; }
 .ov-col { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 8px; }
 .ov-col-track { position: relative; display: flex; width: 100%; max-width: 44px; flex: 1; align-items: flex-end; }
-.ov-col-bar { position: relative; display: block; width: 100%; min-height: 4px; border-radius: 14px; background: var(--ov-card-2); transform-origin: bottom; animation: ov-grow-y 800ms var(--ease-out) both; transition: background var(--dur-base) var(--ease-out); }
-.ov-col:hover .ov-col-bar { background: color-mix(in srgb, var(--ov-text) 12%, var(--ov-card-2)); }
-.ov-col.is-hl .ov-col-bar { background: var(--ov-accent-grad); }
+.ov-col-bar { position: relative; display: block; width: 100%; min-height: 4px; border-radius: 14px; background: var(--ov-approval-bar); transform-origin: bottom; animation: ov-grow-y 800ms var(--ease-out) both; transition: background var(--dur-base) var(--ease-out); }
+.ov-col:hover .ov-col-bar { background: color-mix(in srgb, var(--ov-approval-bar) 80%, var(--ov-text)); }
+.ov-col.is-hl .ov-col-bar { background: var(--ov-approval-bar); }
 .ov-col-x { color: var(--ov-faint); font-size: 11px; line-height: 14px; }
 .ov-col.is-hl .ov-col-x, .ov-col:hover .ov-col-x { color: var(--ov-text); }
 .ov-tag { position: absolute; top: -32px; left: 50%; padding: 4px 10px; border-radius: 999px; background: var(--ov-accent-soft); color: var(--ov-accent-ink); font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translate(-50%, 4px); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); pointer-events: none; }
@@ -534,3 +536,10 @@ a.wallet-row:hover, button.wallet-row:hover:not(:disabled) { background: color-m
 
 .record-meter { display: block; width: 72px; height: 4px; margin: 8px 0 0 auto; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--color-nay) 35%, transparent); }
 .record-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--color-aye); transform-origin: left center; animation: subgov-grow-x 560ms var(--ease-out) 60ms both; }
+
+.ov-carousel { margin-top: auto; min-width: 0; }
+.ov-carousel .ov-spot { display: block; margin-top: 10px; }
+.ov-carousel-controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.ov-carousel-controls button { padding: 4px 8px; }
+
+.ov-carousel .ov-spot-title { min-height: 2.7em; }

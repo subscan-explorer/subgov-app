@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     default: "SubGov",
     template: "%s · SubGov",
   },
-  description: "Multi-chain governance ledger for Substrate networks.",
+  description: "Explore proposals, vote, and follow treasury spending across Substrate networks.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

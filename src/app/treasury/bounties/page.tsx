@@ -57,10 +57,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       ) : data.rows.length === 0 ? (
         status
           ? <DataNotice kind="empty">No bounties for this filter.</DataNotice>
-          : <DataNotice kind="empty" title="No bounties">No bounties are indexed for this network.</DataNotice>
+          : <DataNotice kind="empty" title="No bounties">No bounties found for this network.</DataNotice>
       ) : (
         <>
-          {data.rows.length >= 10 ? <ListPagination path="/treasury/bounties/" network={network} page={page} totalPages={totalPages} extra={extra} compact /> : null}
           <Panel className="divide-y divide-line">
             {data.rows.map((b, i) => <BountyRow key={b.proposal_id ?? b.id ?? b.bounty_id ?? i} row={b} index={i} network={network} />)}
           </Panel>

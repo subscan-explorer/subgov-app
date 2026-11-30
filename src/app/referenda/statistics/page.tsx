@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { BarList, PendingBackend } from "@/components/pending-backend";
 import { ButtonLink, ModuleHeader, PageHeader, Panel, StatStrip } from "@/components/ui";
 import { withChain } from "@/lib/chain-query";
-import { governanceChains } from "@/lib/chains";
 import { activeNetwork } from "@/lib/network-server";
 import { listOf, optionalGovernance, ratioPercent } from "@/lib/subscan-optional";
 import { formatOriginName } from "@/lib/referendum-tracks";
@@ -18,7 +17,6 @@ const pct = (value: number | null) => (value == null ? "—" : `${value.toFixed(
 export default async function Page({ searchParams }: { searchParams: Promise<{ chain?: string; axis?: string }> }) {
   const query = await searchParams;
   const network = await activeNetwork(query.chain);
-  const chain = governanceChains[network];
   const timeAxis = query.axis === "submitted" ? "submitted" : "finalized";
   // Endpoints requested in subgov#95 (same rollup as the treasury pass rate).
   const [summary, monthly, tracks] = await Promise.all([
@@ -33,7 +31,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
     <div className="flex flex-col gap-6">
       <PageHeader
         back={{ href: withChain("/referenda/", network), label: "Referenda" }}
-        kicker={chain.name}
         title="Referendum statistics"
         description={`Pass rate across all OpenGov tracks, by month and by track. Months are UTC and grouped by ${timeAxis === "submitted" ? "submission" : "final outcome"} time.`}
         actions={<ButtonLink variant="ghost" className="subscan-action-link" href={withChain("/referenda/statistics/", network, { axis: timeAxis === "submitted" ? undefined : "submitted" })}>Group by {timeAxis === "submitted" ? "outcome" : "submission"} time</ButtonLink>}

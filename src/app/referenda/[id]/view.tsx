@@ -145,7 +145,7 @@ export function ReferendumView({
               <ModuleHeader
                 id="votes"
                 title="Votes"
-                meta={live.voteCount != null && !votesFailed ? `${live.voteCount.toLocaleString()} indexed` : null}
+                meta={live.voteCount != null && !votesFailed ? `${live.voteCount.toLocaleString()} on record` : null}
               />
               {votesFailed ? (
                 <p className="text-sm text-nay" role="alert">Votes could not be loaded from Subscan right now.</p>
