@@ -6,7 +6,10 @@ import { useChain, useChainHref } from "@/hooks/use-chain-href";
 import { bubbleBounds, packBubbles } from "@/lib/bubble-pack";
 import { voteVotingPower } from "@/lib/conviction-voting";
 import { formatBaseUnits, shortAddr } from "@/lib/format";
-import { nestedVotes, voteStatistics, type NestedVote, type VoteStatistics } from "@/lib/gov-actions";
+import { nestedVotes, type NestedVote } from "@/lib/gov-actions";
+import { referendumVoteAnalysis } from "@/lib/vote-analysis-actions";
+import { VoteStatisticsView } from "@/components/vote-statistics";
+import type { VoteAnalysis } from "@/lib/vote-analysis";
 import type { Vote } from "@/lib/types";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -80,52 +83,29 @@ function NestedList({ rows }: { rows: NestedVote[] }) {
   );
 }
 
-function StatisticsView({ data }: { data: VoteStatistics }) {
+/** Bubble / nested / statistics views next to the flat vote table. */
+export function VoteInsights(props: { referendumId: number; votes: Vote[] }) {
   const chain = useChain();
-  const total = (row: VoteStatistics["byConviction"][number]) => toNumber(row.aye, chain.decimals) + toNumber(row.nay, chain.decimals) + toNumber(row.abstain, chain.decimals);
-  const max = Math.max(1, ...data.byConviction.map(total));
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-6 text-sm">
-        {data.directAccounts != null ? <span>Direct voters <span className="num">{data.directAccounts.toLocaleString()}</span></span> : null}
-        {data.delegatedAccounts != null ? <span>Delegated voters <span className="num">{data.delegatedAccounts.toLocaleString()}</span></span> : null}
-      </div>
-      <ul className="flex flex-col gap-3">
-        {data.byConviction.map((row) => {
-          const aye = toNumber(row.aye, chain.decimals);
-          const nay = toNumber(row.nay, chain.decimals);
-          const abstain = toNumber(row.abstain, chain.decimals);
-          return (
-            <li key={row.conviction} className="text-sm">
-              <div className="flex justify-between gap-3"><span>{row.conviction === "None" ? "0.1x" : row.conviction.replace("Locked", "")}</span><span className="num text-xs text-mute">{row.accounts} accounts</span></div>
-              <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-panel-2" style={{ width: `${(total(row) / max) * 100}%`, minWidth: "2px" }}>
-                <span className="bg-aye" style={{ flex: aye }} /><span className="bg-nay" style={{ flex: nay }} /><span className="bg-abs" style={{ flex: abstain }} />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+  return <VoteInsightsForReferendum key={`${chain.id}:${props.referendumId}`} {...props} />;
 }
 
-/** Bubble / nested / statistics views next to the flat vote table. */
-export function VoteInsights({ referendumId, votes }: { referendumId: number; votes: Vote[] }) {
+function VoteInsightsForReferendum({ referendumId, votes }: { referendumId: number; votes: Vote[] }) {
   const chain = useChain();
-  const [view, setView] = useState<"bubble" | "nested" | "statistics">("bubble");
+  const [view, setView] = useState<"bubble" | "nested" | "statistics">("statistics");
   const [nested, setNested] = useState<{ available: boolean; rows: NestedVote[] } | null>(null);
-  const [stats, setStats] = useState<{ available: boolean; data: VoteStatistics | null } | null>(null);
+  const [stats, setStats] = useState<{ data: VoteAnalysis | null; error?: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let cancelled = false;
     nestedVotes(chain.id, referendumId).then((value) => { if (!cancelled) setNested(value); }).catch(() => { if (!cancelled) setNested({ available: false, rows: [] }); });
-    voteStatistics(chain.id, referendumId).then((value) => { if (!cancelled) setStats(value); }).catch(() => { if (!cancelled) setStats({ available: false, data: null }); });
+    referendumVoteAnalysis(chain.id, referendumId).then((value) => { if (!cancelled) setStats(value); }).catch(() => { if (!cancelled) setStats({ data: null, error: "Complete vote statistics could not be loaded." }); });
     return () => { cancelled = true; };
-  }, [chain.id, referendumId]);
+  }, [chain.id, referendumId, attempt]);
   return (
     <Panel padding="content">
       <ModuleHeader title="Vote analysis" meta={
-        <span className="flex gap-1" role="group" aria-label="Vote view">
-          {(["bubble", "nested", "statistics"] as const).map((value) => (
+        <span className="flex flex-wrap gap-1" role="group" aria-label="Vote view">
+          {(["statistics", "bubble", "nested"] as const).map((value) => (
             <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)}
               className={view === value ? "rounded-full bg-paper px-3 py-1 text-xs text-ink" : "rounded-full bg-panel-2 px-3 py-1 text-xs text-mute hover:text-paper"}>
               {value === "bubble" ? "Bubble" : value === "nested" ? "Nested" : "Statistics"}
@@ -135,7 +115,7 @@ export function VoteInsights({ referendumId, votes }: { referendumId: number; vo
       } />
       {view === "bubble" ? <VoteBubbles votes={votes} nested={nested?.available ? nested.rows : null} />
         : view === "nested" ? (!nested ? <p className="text-sm text-mute" role="status">Loading…</p> : nested.available ? <NestedList rows={nested.rows} /> : <DataNotice kind="info" title="Waiting on the data service">Nested votes with their delegations need the vote index requested in subgov #94.</DataNotice>)
-        : (!stats ? <p className="text-sm text-mute" role="status">Loading…</p> : stats.available && stats.data ? <StatisticsView data={stats.data} /> : <DataNotice kind="info" title="Waiting on the data service">Vote statistics by conviction need the endpoint requested in subgov #94.</DataNotice>)}
+        : (!stats ? <p className="text-sm text-mute" role="status">Loading…</p> : stats.data ? <VoteStatisticsView data={stats.data} /> : <DataNotice kind="info" title="Statistics unavailable">{stats.error}<button type="button" className="mt-3 block text-link" onClick={() => { setStats(null); setAttempt(value => value + 1); }}>Retry statistics</button></DataNotice>)}
     </Panel>
   );
 }
