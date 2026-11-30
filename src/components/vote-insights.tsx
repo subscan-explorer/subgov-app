@@ -3,55 +3,15 @@
 import { DataNotice } from "@/components/data-notice";
 import { ModuleHeader, Panel } from "@/components/ui";
 import { useChain, useChainHref } from "@/hooks/use-chain-href";
-import { bubbleBounds, packBubbles } from "@/lib/bubble-pack";
-import { voteVotingPower } from "@/lib/conviction-voting";
 import { formatBaseUnits, shortAddr } from "@/lib/format";
 import { nestedVotes, type NestedVote } from "@/lib/gov-actions";
 import { referendumVoteAnalysis } from "@/lib/vote-analysis-actions";
+import { VoteBubbles } from "@/components/vote-bubbles";
 import { VoteStatisticsView } from "@/components/vote-statistics";
 import type { VoteAnalysis } from "@/lib/vote-analysis";
 import type { Vote } from "@/lib/types";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-
-const sideColor = { Aye: "var(--color-aye)", Nay: "var(--color-nay)", Abstain: "var(--color-abs)" } as const;
-
-function toNumber(value: string, decimals: number) {
-  try {
-    return Number(BigInt(value) / BigInt(10) ** BigInt(Math.max(0, decimals - 4))) / 1e4;
-  } catch {
-    return 0;
-  }
-}
-
-/** Bubble chart of voting power by voter; nested (direct + delegations) when the backend provides it. */
-export function VoteBubbles({ votes, nested }: { votes: Vote[]; nested: NestedVote[] | null }) {
-  const chain = useChain();
-  const items = useMemo(() => nested?.length
-    ? nested.map((row) => ({ item: { address: row.address, display: row.display, side: row.side, votes: row.votes, delegations: row.delegations.length }, weight: toNumber(row.votes, chain.decimals) }))
-    : votes.map((vote) => {
-        const power = voteVotingPower(vote);
-        return { item: { address: vote.voter, display: vote.identity, side: vote.side, votes: (power ?? BigInt(0)).toString(), delegations: 0 }, weight: power ? toNumber(power.toString(), chain.decimals) : 0 };
-      }), [nested, votes, chain.decimals]);
-  const bubbles = useMemo(() => packBubbles(items, 60, 3), [items]);
-  const [minX, minY, width, height] = bubbleBounds(bubbles);
-  if (!bubbles.length) return <p className="text-sm text-mute">No votes to chart yet.</p>;
-  return (
-    <div>
-      <svg viewBox={`${minX} ${minY} ${width} ${height}`} className="mx-auto max-h-96 w-full" role="img" aria-label="Aye/Nay voting power and Abstain support by voter">
-        {bubbles.map((bubble, index) => (
-          <circle key={index} cx={bubble.x} cy={bubble.y} r={bubble.r} fill={sideColor[bubble.item.side]} fillOpacity={0.75} stroke="var(--color-panel)" strokeWidth={0.8}>
-            <title>{`${bubble.item.display ?? shortAddr(bubble.item.address, 6)} · ${bubble.item.side} · ${formatBaseUnits(bubble.item.votes, chain.decimals) ?? bubble.item.votes} ${chain.symbol} ${bubble.item.side === "Abstain" ? "support" : "votes"}${bubble.item.delegations ? ` · ${bubble.item.delegations} delegations` : ""}`}</title>
-          </circle>
-        ))}
-      </svg>
-      <div className="mt-2 flex flex-wrap gap-x-4 text-xs text-mute">
-        {(["Aye", "Nay", "Abstain"] as const).map((side) => <span key={side}><i className="mr-1.5 inline-block size-2 rounded-full" style={{ background: sideColor[side] }} />{side}</span>)}
-        <span>{nested?.length ? "Size: Aye/Nay votes incl. delegations; Abstain support" : "Size: Aye/Nay voting power; Abstain support · shown votes"}</span>
-      </div>
-    </div>
-  );
-}
+import { useEffect, useState } from "react";
 
 function NestedList({ rows }: { rows: NestedVote[] }) {
   const chain = useChain();

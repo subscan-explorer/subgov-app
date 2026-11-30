@@ -30,7 +30,7 @@
     "test:vote": "node --experimental-strip-types scripts/test-vote.mjs",
     "test:pubfi": "node scripts/test-pubfi.mjs",
     "test:account": "node --experimental-strip-types scripts/test-account.mjs",
-    "test:vote-analysis": "node --experimental-strip-types scripts/test-vote-analysis.mjs"
+    "test:vote-analysis": "node --experimental-strip-types scripts/test-vote-analysis.mjs && node --experimental-strip-types scripts/test-vote-bubbles.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

@@ -558,3 +558,19 @@ a.wallet-row:hover, button.wallet-row:hover:not(:disabled) { background: color-m
   .vote-chart-labels i { writing-mode: vertical-rl; text-align: left; }
   .vote-chart-plot, .vote-chart-labels { gap: 3px; }
 }
+
+/* Native buttons keep the bubble chart keyboard/touch accessible. Container queries
+   reveal labels only when the rendered circle has enough room for legible text. */
+.vote-bubble-chart { position: relative; width: 100%; margin-inline: auto; }
+.vote-bubble { position: absolute; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; padding: 0; container-type: inline-size; }
+.vote-bubble[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--color-paper); }
+.vote-bubble:focus-visible { outline: 3px solid var(--color-link); outline-offset: 3px; z-index: 1; }
+.vote-bubble-label { display: none; width: 82%; min-width: 0; pointer-events: none; font-size: 12px; line-height: 1.4; text-align: center; }
+.vote-bubble-identity, .vote-bubble-address { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vote-bubble-identity { display: none; font-weight: 600; }
+.vote-bubble-long { display: none; }
+@container (min-width: 72px) { .vote-bubble-label { display: block; } }
+@container (min-width: 100px) {
+  .vote-bubble-identity, .vote-bubble-long { display: block; }
+  .vote-bubble-short { display: none; }
+}
