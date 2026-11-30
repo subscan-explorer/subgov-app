@@ -186,6 +186,7 @@ globalThis[requestMock] = async (chain, path, body) => {
   return { code: 0, data: { count: 21, list: [{ referendum_index: 12, kind: "submission", refundable: true }] } };
 };
 const mocks = {
+  "server-only": "export {};",
   "./chain-api": "export const getChainApi = () => { const api=globalThis[Symbol.for('subgov.testSnapshotApi')]; if(api)return api; throw Error('Unexpected chain connection'); };",
   "@/lib/network-server": "export const activeNetwork = async () => 'polkadot';",
   "@/lib/subscan-data": "export const liveReferendum = async () => null;",
@@ -204,7 +205,7 @@ const hooks = registerHooks({
 const { buildDepositRefund } = await import("../src/lib/account-chain.ts");
 const { buildUnnotePreimage, readReferendumOnChain } = await import("../src/lib/call-chain.ts");
 const { readAssetMeta, buildSpendAction, readSpend } = await import("../src/lib/treasury-chain.ts");
-const { accountDeposits } = await import("../src/lib/gov-actions.ts");
+const { accountDeposits } = await import("../src/lib/gov-reads.ts");
 const { liveDelegateSupporters } = await import("../src/lib/subscan-governance.ts");
 const { liveReferendumFields, withLiveReferendum } = await import("../src/lib/referendum-live.ts");
 const {fellowshipReferendums,decodeFellowshipText}=await import("../src/lib/subscan-fellowship.ts");

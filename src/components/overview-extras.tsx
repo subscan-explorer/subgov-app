@@ -6,7 +6,7 @@ import { ArrowLink, Button, ModuleHeader, Panel } from "@/components/ui";
 import { formatPlanck } from "@/components/undelegate";
 import { useChain, useChainHref } from "@/hooks/use-chain-href";
 import { unlockPlan } from "@/lib/account-voting";
-import { accountDeposits } from "@/lib/gov-actions";
+import { accountDeposits } from "@/lib/gov-client";
 import { useEffect, useState } from "react";
 
 /** "My to-do" for the connected account: unlockable balance, open votes and refundable deposits. */

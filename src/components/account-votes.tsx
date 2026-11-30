@@ -7,7 +7,7 @@ import { useChainHref } from "@/hooks/use-chain-href";
 import { readAccountVoting, type AccountVotingSnapshot } from "@/lib/account-chain";
 import { unlockPlan, voteBalance, type TrackVote } from "@/lib/account-voting";
 import type { ChainConfig } from "@/lib/chains";
-import { referendumBriefs, type ReferendumBrief } from "@/lib/gov-actions";
+import { referendumBriefs, type ReferendumBrief } from "@/lib/gov-client";
 import { convictionFromName } from "@/lib/vote";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -66,7 +66,7 @@ function AccountVotesForAccount({ chain, address, canSign }: { chain: ChainConfi
   useEffect(() => {
     if (!ids.length) return;
     let cancelled = false;
-    referendumBriefs(chain.id, ids)
+    referendumBriefs(chain.id, [...new Set(ids)].slice(0, 60))
       .then((rows) => { if (!cancelled) setBriefs(new Map(rows.map((row) => [row.id, row]))); })
       .catch(() => {});
     return () => { cancelled = true; };

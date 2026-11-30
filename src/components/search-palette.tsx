@@ -3,7 +3,7 @@
 import { Modal } from "@/components/modal";
 import { IconButton, Panel } from "@/components/ui";
 import { useChain, useChainHref } from "@/hooks/use-chain-href";
-import { governanceSearch } from "@/lib/gov-actions";
+import { governanceSearch } from "@/lib/gov-client";
 import { nav } from "@/lib/nav";
 import { localSearch, type PaletteItem } from "@/lib/search-local";
 import { Search } from "lucide-react";
@@ -49,6 +49,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [remote, setRemote] = useState<{ query: string; hits: PaletteItem[]; titleSearch: boolean } | null>(null);
+  const [queryError, setQueryError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -56,13 +57,17 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => { input.current?.focus(); }, []);
   useEffect(() => {
+    let cancelled = false;
+    setQueryError(null);
     const value = query.trim();
     if (value.length < 2 || /^#?\d+$/.test(value)) { setRemote(null); setLoading(false); return; }
     setLoading(true);
     const timer = window.setTimeout(() => {
-      governanceSearch(chain.id, value).then((result) => setRemote({ query: value, ...result })).catch(() => setRemote({ query: value, hits: [], titleSearch: false })).finally(() => setLoading(false));
+      governanceSearch(chain.id, value).then((result) => { if (!cancelled) setRemote({ query: value, ...result }); }).catch((error) => {
+        if (!cancelled) { setRemote(null); setQueryError(error instanceof Error ? error.message : "Search is temporarily unavailable."); }
+      }).finally(() => { if (!cancelled) setLoading(false); });
     }, 250);
-    return () => window.clearTimeout(timer);
+    return () => { cancelled = true; window.clearTimeout(timer); };
   }, [chain.id, query]);
 
   const items = useMemo(() => {
@@ -113,7 +118,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
               </li>
             );
           })}
-          {!items.length ? <li className="px-4 py-6 text-center text-sm text-mute">{loading ? "Searching…" : "No matches."}</li> : null}
+          {!items.length ? <li className="px-4 py-6 text-center text-sm text-mute">{loading ? "Searching…" : queryError ?? "No matches."}</li> : null}
         </ul>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 text-[11px] text-mute">
           <span>↑↓ to move · Enter to open · Esc to close</span>

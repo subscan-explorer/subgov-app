@@ -6,7 +6,7 @@ import { useChain, useChainHref } from "@/hooks/use-chain-href";
 import { bubbleBounds, packBubbles } from "@/lib/bubble-pack";
 import { voteVotingPower } from "@/lib/conviction-voting";
 import { formatBaseUnits, shortAddr } from "@/lib/format";
-import { nestedVotes, voteStatistics, type NestedVote, type VoteStatistics } from "@/lib/gov-actions";
+import { nestedVotes, voteStatistics, type NestedVote, type VoteStatistics } from "@/lib/gov-client";
 import type { Vote } from "@/lib/types";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
