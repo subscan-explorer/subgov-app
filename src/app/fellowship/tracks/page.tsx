@@ -26,7 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         back={{ href: withChain("/fellowship/", network), label: "Fellowship" }}
         kicker={chain.name}
         title="Fellowship tracks"
-        description="Decision capacity, deposits, and voting periods for each Technical Fellowship origin. Select a track to view its referenda."
+        description="Compare deposit requirements, voting periods, and decision limits for Fellowship tracks. Select a track to see its referenda."
       />
       {!supported ? <DataNotice kind="empty" title={`Fellowship is not available on ${chain.name}`}>This network does not expose the Technical Fellowship collective.</DataNotice>
         : tracks === null ? <DataNotice kind="error">Unable to load Fellowship tracks from Subscan.</DataNotice> : tracks.length === 0 ? <DataNotice kind="empty">No Fellowship track metadata was returned for {chain.name}.</DataNotice> : (

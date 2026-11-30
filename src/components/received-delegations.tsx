@@ -49,10 +49,10 @@ function ReceivedForAccount({ chain, address }: { chain: ChainConfig; address: s
           )}
       </Panel>
       <Panel padding="content">
-        <ModuleHeader title="Delegators" meta={delegators?.rows.length ? `${delegators.rows.length} indexed` : undefined} />
+        <ModuleHeader title="Delegators" meta={delegators?.rows.length ? `${delegators.rows.length} on record` : undefined} />
         {!delegators ? <p className="text-sm text-mute" role="status">Loading delegators…</p>
           : delegators.error ? <p className="text-sm text-mute">{delegators.error}</p>
-          : delegators.rows.length === 0 ? <p className="text-sm text-mute">No delegators indexed by Subscan.</p>
+          : delegators.rows.length === 0 ? <p className="text-sm text-mute">No delegators found.</p>
           : (
             <ul className="divide-y divide-line">
               {delegators.rows.map((row, index) => (

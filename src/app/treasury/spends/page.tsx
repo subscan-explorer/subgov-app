@@ -46,11 +46,10 @@ export default async function SpendsPage({ searchParams }: { searchParams: Promi
         <DataNotice kind="error">Unable to load treasury spends right now.{hasRelay && source === "all" ? " You can also view Asset Hub or Relay history separately." : ""}</DataNotice>
       ) : data.rows.length === 0 ? (
         <DataNotice kind="empty" title={data.count ? "No spends on this page" : "No spends"}>
-          {data.count ? <>This page is outside the available history. <Link className="text-link" href={withChain("/treasury/spends/", network, { source })}>Return to the first page</Link>.</> : "No treasury spends are indexed for this source."}
+          {data.count ? <>This page is outside the available history. <Link className="text-link" href={withChain("/treasury/spends/", network, { source })}>Return to the first page</Link>.</> : "No treasury spends found for this source."}
         </DataNotice>
       ) : (
         <>
-          {data.rows.length >= 10 ? <ListPagination path="/treasury/spends/" network={network} page={page} totalPages={totalPages} extra={{ source }} compact /> : null}
           <Panel className="divide-y divide-line">
             {data.rows.map((s, i) => <SpendRow key={s.id ?? s.proposal_id ?? i} row={s} index={i} network={network} />)}
           </Panel>

@@ -33,13 +33,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const dayEvents = day ? byDay.get(day) ?? [] : [];
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker={chain.name} title="Governance calendar" description="Referendum decision and confirmation deadlines, enactments, spend periods and bounty expiries. Future times are estimates from block times; all times UTC." />
+      <PageHeader kicker={chain.name} title="Governance calendar" description="Follow voting deadlines, scheduled proposal execution, treasury spend periods, and bounty expiry dates. Future times are estimates. All times are UTC." />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Link className="rounded-full bg-panel px-3 py-2 text-sm text-mute hover:text-paper" href={href({ month: monthKey(year, month - 1), day: undefined })} aria-label="Previous month">←</Link>
           <h2 className="min-w-40 text-center text-lg">{title}</h2>
           <Link className="rounded-full bg-panel px-3 py-2 text-sm text-mute hover:text-paper" href={href({ month: monthKey(year, month + 1), day: undefined })} aria-label="Next month">→</Link>
-          <ButtonLink variant="ghost" size="sm" href={withChain("/calendar/", network, { type })}>Today</ButtonLink>
+          <ButtonLink size="sm" variant="line" href={withChain("/calendar/", network, { type })}>Today</ButtonLink>
         </div>
         <ChoiceGroup aria-label="Event type">
           {[undefined, ...TYPES].map((value) => (
@@ -59,7 +59,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
             return (
               <Link key={cell.day} href={href({ month: cell.day.slice(0, 7), day: cell.day })} aria-current={cell.day === day ? "date" : undefined}
                 className={`min-h-24 border-b border-r border-line p-2 hover:bg-panel-2 ${cell.inMonth ? "" : "opacity-40"} ${cell.day === day ? "bg-panel-2" : ""}`}>
-                <span className={`num inline-block rounded-full px-1.5 ${cell.day === today ? "bg-paper text-ink" : "text-paper"}`}>{Number(cell.day.slice(8))}</span>
+                <span className={`num inline-block rounded-full px-1.5 ${cell.day === today ? "bg-red-600 text-white" : "text-paper"}`}>{Number(cell.day.slice(8))}</span>
                 <span className="mt-1 flex flex-col gap-1">
                   {events.slice(0, 3).map((event, index) => <span key={index} className={`truncate rounded px-1.5 py-0.5 ${tone(event.type)}`}>{label(event.type)}{event.referendum_index != null ? ` #${event.referendum_index}` : ""}</span>)}
                   {events.length > 3 ? <span>+{events.length - 3} more</span> : null}
@@ -72,7 +72,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       {day ? (
         <section aria-label={`Events on ${day}`}>
           <h2 className="mb-3 text-lg">{new Intl.DateTimeFormat("en", { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))}</h2>
-          {dayEvents.length === 0 ? <DataNotice kind="empty">{result.available ? "No governance events on this day." : "Events will appear here once the backend serves them."}</DataNotice> : (
+          {dayEvents.length === 0 ? <DataNotice kind="empty">{result.available ? "No governance events on this day." : "Calendar events are not available for this network yet."}</DataNotice> : (
             <Panel className="divide-y divide-line">
               {dayEvents.map((event, index) => {
                 const target = eventHref(event);

@@ -14,8 +14,8 @@ type Kind = "proposals" | "tips" | "burns";
 
 const CONFIG: Record<Kind, { path: string; title: string; description: string; issue: number; pendingOnCodeError?: boolean }> = {
   proposals: { path: "scan/treasury/proposals", title: "Treasury proposals", description: "Proposals from the pre-OpenGov treasury (Council era). Read-only history.", issue: 108 },
-  tips: { path: "scan/treasury/tips", title: "Tips", description: "Tips from the pre-OpenGov tipping module. Read-only history.", issue: 108 },
-  burns: { path: "scan/treasury/burns", title: "Burns", description: "Native tokens burned from the treasury at the end of each spend period (Treasury.Burnt).", issue: 108 },
+  tips: { path: "scan/treasury/tips", title: "Tips", description: "Historical tips awarded before OpenGov. These records are read-only.", issue: 108 },
+  burns: { path: "scan/treasury/burns", title: "Burns", description: "Treasury tokens permanently removed from circulation at the end of spend periods.", issue: 108 },
 };
 
 const short = (address: string) => (address.length > 16 ? `${address.slice(0, 6)}…${address.slice(-6)}` : address);
@@ -58,7 +58,7 @@ export async function TreasuryLegacyList({ kind, network, page }: { kind: Kind; 
       <PageHeader back={{ href: withChain("/treasury/", network), label: "Treasury" }} kicker={`${sourceName} · Treasury`} title={config.title} description={config.description} />
       {!result.available ? (
         kind === "burns" ? <PendingBackend result={result} issue={config.issue} what="Treasury burn history" /> : <DataNotice kind="error">{config.title} could not be loaded right now.</DataNotice>
-      ) : rows.length === 0 ? <DataNotice kind="empty" title={`No ${kind}`}>No {config.title.toLowerCase()} are indexed for {sourceName}.</DataNotice> : (
+      ) : rows.length === 0 ? <DataNotice kind="empty" title={`No ${kind}`}>No {config.title.toLowerCase()} found for {sourceName}.</DataNotice> : (
         <>
           <Panel className="divide-y divide-line">{rows.map(render)}</Panel>
           <ListPagination path={path} network={network} page={page} totalPages={totalPages} />
