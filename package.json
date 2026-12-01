@@ -14,7 +14,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm test:discussion && pnpm test:comments && pnpm test:format && pnpm test:subscan && pnpm test:vote && pnpm test:vote-analysis && pnpm test:account && pnpm test:tally && pnpm test:children && pnpm test:client && pnpm test:interactions && pnpm test:history && pnpm test:walletconnect",
+    "test": "pnpm test:discussion && pnpm test:comments && pnpm test:format && pnpm test:subscan && pnpm test:vote && pnpm test:vote-analysis && pnpm test:account && pnpm test:tally && pnpm test:children && pnpm test:client && pnpm test:interactions && pnpm test:history && pnpm test:walletconnect && pnpm test:abuse",
     "test:walletconnect": "node scripts/test-walletconnect.mjs",
     "test:history": "node --experimental-strip-types scripts/test-governance-history.mjs",
     "test:children": "node --experimental-strip-types scripts/test-child-bounties.mjs",
@@ -30,7 +30,8 @@
     "test:vote": "node --experimental-strip-types scripts/test-vote.mjs",
     "test:pubfi": "node scripts/test-pubfi.mjs",
     "test:account": "node --experimental-strip-types scripts/test-account.mjs",
-    "test:vote-analysis": "node --experimental-strip-types scripts/test-vote-analysis.mjs && node --experimental-strip-types scripts/test-vote-bubbles.mjs"
+    "test:vote-analysis": "node --experimental-strip-types scripts/test-vote-analysis.mjs && node --experimental-strip-types scripts/test-vote-bubbles.mjs",
+    "test:abuse": "node --experimental-strip-types scripts/test-abuse.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

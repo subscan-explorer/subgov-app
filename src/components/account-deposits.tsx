@@ -9,7 +9,7 @@ import { buildDepositRefund, readRefundableDeposits } from "@/lib/account-chain"
 import type { DepositKind } from "@/lib/account-voting";
 import type { ChainConfig } from "@/lib/chains";
 import { formatBaseUnits } from "@/lib/format";
-import { accountDeposits, type DepositPage, type DepositRow } from "@/lib/gov-actions";
+import { accountDeposits, type DepositPage, type DepositRow } from "@/lib/gov-client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 

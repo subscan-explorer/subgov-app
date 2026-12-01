@@ -1,4 +1,6 @@
 import "server-only";
+import { integer } from "@/lib/abuse/core";
+import { upstreamBudget, metric } from "@/lib/abuse/server";
 import { unstable_cache } from "next/cache";
 import { blockSeconds } from "@/lib/block-time";
 import {
@@ -19,7 +21,10 @@ export const SUBSCAN_PAGE_SIZE = 20;
 export type { SubscanNetwork, SubscanUpstream } from "@/lib/subscan-request";
 
 export function clampPageSize(body?: Record<string, unknown>) {
-  if (!body || typeof body.row !== "number") return body;
+  if (!body) return body;
+  if (body.page !== undefined) integer(body.page, 10000);
+  if (body.row !== undefined) integer(body.row, 10000);
+  if (typeof body.row !== "number") return body;
   return body.row > SUBSCAN_PAGE_SIZE ? { ...body, row: SUBSCAN_PAGE_SIZE } : body;
 }
 
@@ -48,33 +53,49 @@ function parseError(source: SubscanSource, status: number, payload: string) {
   }
 }
 
-const cachedRequest = unstable_cache(
-  async (source: SubscanSource, upstream: string, bodyJson?: string, bestEffort = false): Promise<unknown> => {
-    const headers = subscanAuthHeaders(source, process.env);
-    let lastStatus = 0;
-    let lastPayload = "";
-
-    const attempts = bestEffort ? 1 : 3;
-    for (let attempt = 0; attempt < attempts; attempt++) {
+const inFlight = new Map<string, Promise<unknown>>();
+async function fetchUpstream(source: SubscanSource, upstream: string, bodyJson?: string, bestEffort = false): Promise<unknown> {
+  const headers = subscanAuthHeaders(source, process.env);
+  let lastStatus = 0;
+  let lastPayload = "";
+  const attempts = bestEffort ? 1 : 3;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const release = await upstreamBudget();
+    const started = Date.now();
+    metric("upstream_attempt");
+    try {
       const response = await fetch(upstream, {
         method: bodyJson ? "POST" : "GET",
-        headers: {
-          ...headers,
-          ...(bodyJson ? { "Content-Type": "application/json" } : {}),
-        },
+        headers: { ...headers, ...(bodyJson ? { "Content-Type": "application/json" } : {}) },
         body: bodyJson,
         signal: AbortSignal.timeout(bestEffort ? 4_000 : 15_000),
         cache: "no-store",
       });
-      if (response.ok) return response.json();
-
+      metric(response.ok ? "upstream_ok" : "upstream_http_error");
+      if (response.ok) return await response.json();
       lastStatus = response.status;
       lastPayload = await response.text();
-      if (![502, 503, 504].includes(response.status) || attempt === attempts - 1) break;
-      await sleep(400 * (attempt + 1));
+    } catch (error) {
+      metric("upstream_transport_error");
+      throw error;
+    } finally {
+      metric("upstream_duration_ms", Date.now() - started);
+      await release();
     }
-
-    throw new SubscanError(lastStatus, parseError(source, lastStatus, lastPayload));
+    if (![502, 503, 504].includes(lastStatus) || attempt === attempts - 1) break;
+    await sleep(400 * (attempt + 1));
+  }
+  throw new SubscanError(lastStatus, parseError(source, lastStatus, lastPayload));
+}
+const cachedRequest = unstable_cache(
+  async (source: SubscanSource, upstream: string, bodyJson?: string, bestEffort = false): Promise<unknown> => {
+    metric("cache_loader");
+    const key = JSON.stringify([source, upstream, bodyJson, bestEffort]);
+    const existing = inFlight.get(key);
+    if (existing) { metric("coalesced"); return existing; }
+    const request = fetchUpstream(source, upstream, bodyJson, bestEffort).finally(() => inFlight.delete(key));
+    inFlight.set(key, request);
+    return request;
   },
   ["subscan-api"],
   { revalidate: 30 },
@@ -96,6 +117,7 @@ export async function subscan<T>(
     throw error;
   }
   const bodyJson = body ? JSON.stringify(clampPageSize(body)) : undefined;
+  metric("cache_lookup");
   return cachedRequest(source, request.url, bodyJson, options.bestEffort) as Promise<T>;
 }
 

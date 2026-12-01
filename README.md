@@ -126,3 +126,10 @@ are dated snapshots, not statements of current production behavior.
 Original SubGov code is licensed under [Apache-2.0](LICENSE).
 Inter is licensed under [SIL OFL 1.1](public/fonts/OFL.txt). Dependencies and network
 branding retain their own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+### Query abuse protection
+
+Query protection is opt-in (`SUBGOV_ABUSE_MODE=off` by default) and requires no external storage.
+See [query abuse protection](docs/abuse-protection.md) for per-process budgets, trusted-client-IP
+configuration, monitoring and rollout. `pnpm test:abuse` exercises admission, validation and upstream
+request accounting without external services.

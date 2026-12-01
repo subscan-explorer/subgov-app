@@ -4,7 +4,7 @@ import { DataNotice } from "@/components/data-notice";
 import { ModuleHeader, Panel } from "@/components/ui";
 import { useChain, useChainHref } from "@/hooks/use-chain-href";
 import { formatBaseUnits, shortAddr } from "@/lib/format";
-import { nestedVotes, type NestedVote } from "@/lib/gov-actions";
+import { nestedVotes, type NestedVote } from "@/lib/gov-client";
 import { referendumVoteAnalysis } from "@/lib/vote-analysis-actions";
 import { VoteBubbles } from "@/components/vote-bubbles";
 import { VoteStatisticsView } from "@/components/vote-statistics";

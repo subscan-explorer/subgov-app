@@ -22,7 +22,7 @@ const mocks={
  '@/lib/vote':`${prefix} export * from ${JSON.stringify(new URL('lib/vote.ts',root).href)}; export const submitGovernanceTransaction=e.submit; export const submitReferendumVote=e.submit; export const submitDelegation=e.submit; export const submitUndelegation=e.submit; export const readAccountDelegations=async()=>[]; export const readVotingContext=async()=>e.context;`,
  '@/lib/chain-api':`${prefix} export const preconnectChainApi=()=>{}; export const getChainApi=(...args)=>new Promise((resolve,reject)=>e.chainReads.push({args,resolve,reject}));`,
  '@/lib/account-chain':`${prefix} export const readAccountVoting=(args)=>new Promise((resolve,reject)=>e.votingReads.push({args,resolve,reject}));`,
- '@/lib/gov-actions':`${prefix} export const referendumBriefs=async()=>[]; export const receivedDelegations=(...args)=>new Promise((resolve,reject)=>e.delegatorReads.push({args,resolve,reject}));`,
+ '@/lib/gov-client':`${prefix} export const referendumBriefs=async()=>[]; export const receivedDelegations=(...args)=>new Promise((resolve,reject)=>e.delegatorReads.push({args,resolve,reject}));`,
  '@/components/preimage-actions':'export const PreimageDecode=()=>null;',
  '@/lib/governance-sync':'export const notifyGovernanceChanged=()=>{};',
  '@/lib/proposal':`${prefix} export const getProposalCapabilities=async()=>e.capabilities; export const prepareProposal=(...args)=>new Promise((resolve,reject)=>e.previews.push({args,resolve,reject})); export const submitProposal=e.submit;`,

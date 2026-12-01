@@ -6,7 +6,7 @@ import { formatPlanck } from "@/components/undelegate";
 import { useChainHref } from "@/hooks/use-chain-href";
 import type { ChainConfig } from "@/lib/chains";
 import { formatBaseUnits, shortAddr } from "@/lib/format";
-import { receivedDelegations, type DelegatorRow } from "@/lib/gov-actions";
+import { receivedDelegations, type DelegatorRow } from "@/lib/gov-client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
