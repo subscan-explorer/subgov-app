@@ -23,20 +23,42 @@ Origin checks are not bot prevention. This first phase controls query cost **wit
 
 ## Configuration and rollout
 
-The default mode is `off`, so merging the PR alone does not enable budgets. Input validation, the body-size
+The default mode is `off`, so merging the PR alone does not enable budgets.
+`SUBGOV_ACTION_MODE` and `SUBGOV_UPSTREAM_MODE` independently override `SUBGOV_ABUSE_MODE` for their
+respective layers; omitted overrides inherit the legacy mode, preserving existing deployments.
+An empty/invalid effective mode fails closed for that layer. Omit unused variables rather than setting them empty. Input validation, the body-size
 limit and bounded batch workers apply in every mode. Configure and review the trusted ingress, start with
 `observe`, then set `enforce`. `observe` records would-limit events but admits over-budget requests; it is
 not protection during an attack. The bounded client table still rejects new identities if full in either mode.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `SUBGOV_ABUSE_MODE` | `off` | `off`, `observe` or `enforce`. |
+| `SUBGOV_ABUSE_MODE` | `off` | Legacy fallback for both layers: `off`, `observe` or `enforce`. |
+| `SUBGOV_ACTION_MODE` | inherit fallback | Override per-client Action admission only. |
+| `SUBGOV_UPSTREAM_MODE` | inherit fallback | Override upstream total rate and concurrency admission only. |
 | `SUBGOV_TRUSTED_IP_HEADER` | unset | A single-IP header overwritten by trusted ingress. Missing/invalid/comma-separated values share the `unknown` bucket. |
 | `SUBGOV_ACTION_RATE` | `240` | Weighted Action tokens refilled per minute per client, per process. |
 | `SUBGOV_ACTION_BURST` | `120` | Action bucket capacity; keep at least 60 to admit the largest valid batch. |
 | `SUBGOV_UPSTREAM_RATE` | `900` | Upstream tokens refilled per minute per process: **15 QPS on average**. |
 | `SUBGOV_UPSTREAM_BURST` | `50` | Short upstream burst allowance. This is not a strict 15-requests-per-second cap. |
 | `SUBGOV_UPSTREAM_CONCURRENCY` | `8` | Active upstream HTTP attempts per process. |
+
+When the ingress handles real-IP rate limiting, use:
+
+```dotenv
+SUBGOV_ACTION_MODE=off
+SUBGOV_UPSTREAM_MODE=enforce
+SUBGOV_UPSTREAM_RATE=900
+SUBGOV_UPSTREAM_BURST=50
+SUBGOV_UPSTREAM_CONCURRENCY=8
+```
+
+This requires no trusted IP header in the application. The disabled Action layer does not read headers,
+create client buckets, charge per-page analysis tokens or emit `unknown_client` metrics. Validation and
+bounded batch workers still apply; every actual upstream HTTP attempt, including SSR and retries, remains
+protected. Each layer ignores the other layer's numeric configuration. With Action admission disabled,
+cache-hit requests are not client-rate-limited by the app; enforce that policy at the ingress.
+Ingress configuration is separate and is not changed by these application settings.
 
 Budgets live in memory and are shared across server bundles **within a Node process**. Replicas and Node
 workers have independent budgets; restarts reset them. For N processes, sustained aggregate admission can
@@ -51,7 +73,7 @@ client identities are retained per process. Only fully replenished idle buckets 
 cannot reset someone else's quota by forcing eviction. A full table rejects new identities until space recovers.
 Raw IP keys exist only in process memory and are never included in the protection logs.
 
-Trust boundary requirements:
+Trust boundary requirements when application-side client admission is enabled:
 
 1. The ingress must strip incoming copies and **overwrite** the configured IP header with a verified client
    IP. Do not select `X-Forwarded-For` just because it exists. This code does not parse forwarding lists.
@@ -64,12 +86,14 @@ Trust boundary requirements:
 Use the owning `ops/github-kubernetes-manifests` repository for reviewed deployment configuration changes.
 This application PR does not change ingress trust or deploy production. No additional infrastructure is needed.
 Before enforcement, exercise normal multi-tab, wallet and search traffic in staging; shared NAT users may
-need a larger client budget. Restart the process after changing configuration. Emergency `off` disables
-budgets and should be time-limited if abuse is ongoing.
+need a larger client budget. Restart the process after changing configuration. Set both layer overrides to `off` to disable all budgets;
+changing only the fallback does not override an explicit layer mode. Disabling budgets should be
+time-limited if abuse is ongoing.
 
 ## Monitoring
 
-A `subgov_abuse_mode` JSON event records effective mode on first use. Each active process also emits
+A `subgov_abuse_mode` JSON event records the effective mode on first use of each layer, with
+`scope: action` or `scope: upstream`. Each active process also emits
 `event: subgov_abuse` at most once per minute (on the next metric update), with counters that reset after
 emission. Aggregate them across processes in the existing log platform. No raw IP, wallet address, search
 term, upstream URL or credential is included in these metrics.
