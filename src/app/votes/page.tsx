@@ -1,6 +1,7 @@
 import { listPage } from "@/lib/list-page";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FilterSelect } from "@/components/filter-select";
 import { AccountLink } from "@/components/account-link";
 import { DataNotice } from "@/components/data-notice";
 import { ListPagination } from "@/components/list-pagination";
@@ -41,16 +42,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <div className="flex flex-col gap-6">
       <PageHeader kicker={chain.name} title="Votes" description="The latest conviction votes across every OpenGov referendum. Times are UTC." />
-      <div className="flex flex-wrap gap-2">
-        {SIDES.map((item) => (
-          <Link key={item.key} href={href({ side: item.key === "all" ? undefined : item.key, page: undefined })} aria-current={item.key === side ? "page" : undefined}
-            className={item.key === side ? "rounded-full bg-paper px-4 py-2 text-sm text-ink" : "rounded-full bg-panel px-4 py-2 text-sm text-mute hover:text-paper"}>{item.label}</Link>
-        ))}
-        <span className="mx-1 self-center text-line-2">|</span>
-        <Link href={href({ track: undefined, page: undefined })} className={!track ? "rounded-full bg-paper px-4 py-2 text-sm text-ink" : "rounded-full bg-panel px-4 py-2 text-sm text-mute hover:text-paper"}>All tracks</Link>
-        {tracks.map((item) => (
-          <Link key={item.id} href={href({ track: item.id, page: undefined })} className={item.id === track?.id ? "rounded-full bg-paper px-4 py-2 text-sm text-ink" : "rounded-full bg-panel px-4 py-2 text-sm text-mute hover:text-paper"}>{item.displayName}</Link>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <FilterSelect label="Vote" value={side} options={SIDES.map((item) => ({
+          value: item.key,
+          label: item.key === "all" ? "All votes" : item.label,
+          href: href({ side: item.key === "all" ? undefined : item.key, page: undefined }),
+        }))} />
+        <FilterSelect label="Track" value={track ? String(track.id) : ""} options={[
+          { value: "", label: "All tracks", href: href({ track: undefined, page: undefined }) },
+          ...tracks.map((item) => ({ value: String(item.id), label: item.displayName, href: href({ track: item.id, page: undefined }) })),
+        ]} />
       </div>
       {!result.available ? <PendingBackend result={result} issue={98} what="The network-wide vote feed" /> : rows.length === 0 ? <DataNotice kind="empty">No votes match these filters.</DataNotice> : (
         <>
@@ -60,7 +61,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
               const time = row.block_timestamp ?? row.voting_time;
               const sideLabel = /aye/i.test(row.status ?? "") ? "Aye" : /nay/i.test(row.status ?? "") ? "Nay" : "Abstain";
               return (
-                <div key={`${row.extrinsic_index ?? index}-${who?.address ?? ""}-${sideLabel}`} className="grid gap-2 px-5 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                <div key={`${row.extrinsic_index ?? index}-${row.referendum_index ?? "unknown"}-${who?.address ?? ""}-${sideLabel}`} className="grid gap-2 px-5 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                   <div className="min-w-0">
                     {who ? <AccountLink network={network} address={who.address} display={who.display} /> : "—"}
                     <span className={sideLabel === "Aye" ? "ml-2 text-success-text" : sideLabel === "Nay" ? "ml-2 text-error-text" : "ml-2 text-mute"}>{sideLabel}</span>

@@ -94,7 +94,7 @@ export function ReferendumView({
         <StatusBadge status={r.status} />
         <TrackBadge label={trackLabel} />
         {deadline ? <span className="text-xs text-mute">{deadline}</span> : null}
-        <SubscanLink kind="referenda_v2" value={r.id} className="text-xs">
+        <SubscanLink kind="referenda_v2" value={r.id} variant="action">
           View on Subscan
         </SubscanLink>
       </div>
@@ -141,11 +141,12 @@ export function ReferendumView({
           {tab === "call" ? <CallPanel state={onChain} /> : null}
           {tab === "metadata" ? <MetadataPanel referendum={r} track={track} state={onChain} secondsPerBlock={secondsPerBlock} /> : null}
           {tab === "votes" ? <>
+            <VoteInsights referendumId={r.id} votes={live.votes} />
             <Panel padding="content">
               <ModuleHeader
                 id="votes"
                 title="Votes"
-                meta={live.voteCount != null && !votesFailed ? `${live.voteCount.toLocaleString()} indexed` : null}
+                meta={live.voteCount != null && !votesFailed ? `${live.voteCount.toLocaleString()} on record` : null}
               />
               {votesFailed ? (
                 <p className="text-sm text-nay" role="alert">Votes could not be loaded from Subscan right now.</p>
@@ -158,7 +159,6 @@ export function ReferendumView({
                 <VotesPager id={r.id} page={votesPage} totalPages={Math.ceil(live.voteCount / votesPageSize)} />
               ) : null}
             </Panel>
-            <VoteInsights referendumId={r.id} votes={live.votes} />
           </> : null}
           {governancePost?.comments.length ? (
             <ExternalComments comments={governancePost.comments} count={governancePost.commentCount} />

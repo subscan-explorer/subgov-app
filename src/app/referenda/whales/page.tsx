@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ThumbsUp, ThumbsDown, Minus, CircleHelp } from "lucide-react";
 import { AccountLink } from "@/components/account-link";
 import { DataNotice } from "@/components/data-notice";
 import { PendingBackend } from "@/components/pending-backend";
@@ -47,9 +48,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
                   <span className="num mr-2 text-mute">{index + 1}</span>
                   {who ? <AccountLink network={network} address={who.address} display={who.display} /> : "—"}
                   <div className="mt-1 flex flex-wrap gap-2 text-xs text-mute">
-                    {(row.latest ?? []).slice(0, 5).map((vote) => (
-                      <Link key={vote.referendum_index} className="text-link" href={withChain(`/referenda/${vote.referendum_index}/`, network)}>#{vote.referendum_index} {vote.status ?? ""}</Link>
-                    ))}
+                    {(row.latest ?? []).slice(0, 5).map((vote) => {
+                      const side = /^ayes?$/i.test(vote.status ?? "") ? "Aye" : /^nays?$/i.test(vote.status ?? "") ? "Nay" : /^abstains?$/i.test(vote.status ?? "") ? "Abstain" : vote.status;
+                      const Icon = side === "Aye" ? ThumbsUp : side === "Nay" ? ThumbsDown : side === "Abstain" ? Minus : CircleHelp;
+                      const voteLabel = side || "Unknown vote";
+                      return <Link key={vote.referendum_index} className="inline-flex items-center gap-1.5 text-link" href={withChain(`/referenda/${vote.referendum_index}/`, network)} title={`${voteLabel} on #${vote.referendum_index}`} aria-label={`${voteLabel} on referendum ${vote.referendum_index}`}>
+                        <Icon size={14} aria-hidden="true" className={side === "Aye" ? "text-success-text" : side === "Nay" ? "text-error-text" : "text-mute"} />
+                        <span>#{vote.referendum_index}</span>
+                      </Link>;
+                    })}
                   </div>
                 </div>
                 <div className="num text-right">

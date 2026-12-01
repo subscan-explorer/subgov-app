@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { withChain } from "@/lib/chain-query";
-import { ReferendumJump } from "@/components/referendum-jump";
+import { ReferendumCarousel } from "@/components/referendum-carousel";
 import { excerptTitle, formatDate, pctOrDash, statusTone } from "@/lib/format";
 import { hasReferendumTally } from "@/lib/referendum-tally";
 import { rowStatus, type TreasuryRow } from "@/lib/subscan-treasury";
@@ -47,42 +47,26 @@ function compact(n: number) {
   return { value: n.toLocaleString("en-US", { maximumFractionDigits: 2 }), unit: "" };
 }
 
-export function OverviewHeader({ counts, chainName, network }: { counts: StatusCounts | null; chainName: string; network: ChainId }) {
-  const countsUnavailable = counts != null && [counts.active, counts.preparing, counts.deciding, counts.confirming, counts.executed].some((n) => n == null);
-  const parts = counts
-    ? ([["deciding", counts.deciding], ["confirming", counts.confirming], ["preparing", counts.preparing]] as const).filter(([, n]) => (n ?? 0) > 0)
-    : [];
+export function OverviewHeader({ network }: { network: ChainId }) {
   return (
     <div className="ov-head">
       <div className="ov-head-text">
         <h1 className="ov-title">Governance overview</h1>
-        <p className="ov-lede">
-          {countsUnavailable ? "Some status counts are temporarily unavailable. " : null}{counts && !countsUnavailable && parts.length ? (
-            <>
-              {parts.map(([label, n], i) => (
-                <span key={label}>{i ? <span className="ov-sep"> · </span> : null}<b className="num">{n} {label}</b></span>
-              ))}{" "}
-              across {counts.total.toLocaleString()} indexed referenda on {chainName}.
-            </>
-          ) : counts && !countsUnavailable ? `Nothing is open among ${counts.total.toLocaleString()} indexed referenda on ${chainName}.` : "Live OpenGov referenda and treasury data from Subscan."}
-        </p>
+
       </div>
       <div className="flex flex-wrap gap-2">
         <Link href={withChain("/referenda/", network)} className="ov-pill ov-pill-dark">Browse referenda</Link>
         <Link href={withChain("/referenda/new/", network)} className="ov-pill">New proposal</Link>
-        <ReferendumJump />
       </div>
     </div>
   );
 }
 
-export function OpenCard({ counts, latest, network }: { counts: StatusCounts | null; latest: Referendum[]; network: ChainId }) {
+export function OpenCard({ counts, latest, active, network }: { counts: StatusCounts | null; latest: Referendum[]; active: Referendum[] | null; network: ChainId }) {
   const breakdownReady = counts != null && counts.deciding != null && counts.confirming != null && counts.preparing != null;
   const breakdown = breakdownReady ? Number(counts.deciding) + Number(counts.confirming) + Number(counts.preparing) : null;
   const open = counts?.active != null ? counts.active : breakdown != null ? breakdown : latest.filter((r) => OPEN.includes(r.status)).length;
   const openReady = counts?.active != null || breakdown != null;
-  const spotlight = latest.find((r) => r.status === "Confirming")
-    ?? [...latest].filter((r) => r.status === "Deciding" && hasReferendumTally(r)).sort((a, b) => (b.approval ?? 0) - (a.approval ?? 0))[0];
   return (
     <section className="ov-card ov-hero" aria-labelledby="ov-open-title">
       <div className="ov-card-head"><h2 id="ov-open-title">Open referenda</h2><CardLink href={withChain("/referenda/", network, { status: "active" })} label="Active referenda" /></div>
@@ -92,14 +76,7 @@ export function OpenCard({ counts, latest, network }: { counts: StatusCounts | n
         {counts?.confirming ? <Link href={withChain("/referenda/", network, { status: "confirming" })} className="ov-chip"><i className="ov-dot ov-dot-ink" />{counts.confirming} confirming</Link> : null}
         {counts?.preparing ? <Link href={withChain("/referenda/", network, { status: "preparing" })} className="ov-chip"><i className="ov-dot ov-dot-prep" />{counts.preparing} preparing</Link> : null}
       </div>
-      {spotlight ? (
-        <Link href={withChain(`/referenda/${spotlight.id}/`, network)} className="ov-spot">
-          <div className="ov-spot-top"><span className="mono">#{spotlight.id} · {spotlight.trackLabel ?? `Track ${spotlight.trackId}`}</span><span>{spotlight.status}</span></div>
-          <div className="ov-spot-title">{excerptTitle(spotlight.title)}</div>
-          <div className="ov-bar"><span style={{ width: `${Math.min(100, Math.max(0, spotlight.approval ?? 0))}%` }} /></div>
-          <div className="ov-spot-foot"><span>Approval <b className="num">{pctOrDash(spotlight.approval)}</b></span><span>{spotlight.status === "Confirming" ? "confirming now" : "highest approval deciding"}</span></div>
-        </Link>
-      ) : null}
+      <ReferendumCarousel key={network} referenda={active ?? latest.filter((r) => OPEN.includes(r.status))} network={network} />
     </section>
   );
 }
@@ -114,7 +91,7 @@ export function ApprovalCard({ latest, network }: { latest: Referendum[]; networ
     <section className="ov-card ov-approval" aria-labelledby="ov-approval-title">
       <div className="ov-card-head"><h2 id="ov-approval-title">Approval</h2><span className="ov-label">latest {rows.length}</span><CardLink href={withChain("/referenda/", network)} label="All referenda" /></div>
       <Figure value={int} tail={avg != null ? `${frac}% avg` : undefined} />
-      <div className="ov-label mt-1.5">{voted.length ? `across ${voted.length} referenda with approval data` : "no approval data indexed yet"}</div>
+      <div className="ov-label mt-1.5">{voted.length ? `across ${voted.length} referenda with approval data` : "no approval data available"}</div>
       <div className="ov-chart" role="list" aria-label="Approval of the latest referenda">
         <div className="ov-ref-line" aria-hidden="true"><span>50%</span></div>
         {rows.map((r, i) => {
@@ -171,26 +148,27 @@ export function TreasuryCard({ spends, count, network }: { spends: TreasuryRow[]
   const shown = spends?.length ?? 0;
   return (
     <section className="ov-card ov-treasury" aria-labelledby="ov-treasury-title">
-      <div className="ov-card-head"><h2 id="ov-treasury-title">Treasury spends</h2><CardLink href={withChain("/treasury/spends/", network)} label="All treasury spends" /></div>
+      <div className="ov-card-head"><h2 id="ov-treasury-title">Recent treasury approvals</h2><CardLink href={withChain("/treasury/spends/", network)} label="All treasury spends" /></div>
       {head && primary ? (
         <>
           <Figure value={head.value} tail={`${head.unit} ${primary[0]}`} />
           <div className="ov-label mt-1.5">
-            latest {shown} spends{count != null && count > shown ? ` of ${count.toLocaleString()}` : ""}
+            Amounts in the latest {shown} records{count != null && count > shown ? ` of ${count.toLocaleString()}` : ""}
             {others.map(([symbol, asset]) => ` · plus ${compact(asset.total).value}${compact(asset.total).unit} ${symbol}`).join("")}
           </div>
+          <p className="ov-label mt-2">Approved amounts, not confirmed payouts or treasury balance.</p>
           <div className="ov-stack" aria-hidden="true">
             {toned.map((b) => <span key={b.status} className={`ov-fill-${b.tone}`} style={{ flexGrow: b.total, minWidth: 8 }} />)}
           </div>
           <div className="ov-t-rows">
             {toned.slice(0, 3).map((b) => {
               const v = compact(b.total);
-              return <div key={b.status} className="ov-t-row"><span><i className={`ov-dot ov-fill-${b.tone}`} />{b.status} · {b.count}</span><b className="num">{v.value}{v.unit}</b></div>;
+              return <div key={b.status} className="ov-t-row"><span><i className={`ov-dot ov-fill-${b.tone}`} />{b.status} · {b.count}</span><b className="num">{v.value}{v.unit} {primary[0]}</b></div>;
             })}
           </div>
         </>
       ) : (
-        <p className="ov-label">{spends === null ? "Treasury spends are unavailable right now." : "No treasury spends are indexed for this network."}</p>
+        <p className="ov-label">{spends === null ? "Treasury spends are unavailable right now." : "No treasury spending records found for this network."}</p>
       )}
     </section>
   );
@@ -220,7 +198,7 @@ export function StatusCard({ counts, network }: { counts: StatusCounts | null; n
   });
   return (
     <section className="ov-card ov-status" aria-labelledby="ov-status-title">
-      <div className="ov-card-head"><h2 id="ov-status-title">Status</h2><span className="ov-label">all indexed</span></div>
+      <div className="ov-card-head"><h2 id="ov-status-title">Status</h2></div>
       <div className="ov-donut">
         <svg viewBox="0 0 176 176" role="img" aria-label={segments.map((s) => `${s.label} ${s.n}`).join(", ")}>
           <defs>

@@ -12,7 +12,7 @@ env.context={votable:100000000000n,trackLock:0n,existing:null,delegating:null};
 env.submit=(args)=>new Promise((resolve,reject)=>{env.calls.push({args,resolve,reject});args.onProgress?.('Connecting to network');});
 const root=new URL('../src/',import.meta.url);
 const prefix="const e=globalThis[Symbol.for('subgov.interactionTest')];";
-const ui="import React from 'react'; const wrap=(tag)=>(p)=>React.createElement(tag,p,p.children); "+['Button:button','TextButton:button','IconButton:button','Input:input','Select:select','Checkbox:input','Textarea:textarea','Panel:div','Badge:span','ModuleHeader:header','PageHeader:header','Field:label','ChoiceButton:button','ChoiceGroup:div','ArrowLink:a','MetaList:dl','MetaItem:dd','StatusBadge:span','RecordRow:div','TrackBadge:span'].map(s=>{let[n,t]=s.split(':');return `export const ${n}=wrap('${t}');`;}).join('');
+const ui="import React from 'react'; const wrap=(tag)=>(p)=>React.createElement(tag,p,p.children); "+['Button:button','ButtonLink:a','TextButton:button','IconButton:button','Input:input','Select:select','Checkbox:input','Textarea:textarea','Panel:div','Badge:span','ModuleHeader:header','PageHeader:header','Field:label','ChoiceButton:button','ChoiceGroup:div','ArrowLink:a','MetaList:dl','MetaItem:dd','StatusBadge:span','RecordRow:div','TrackBadge:span'].map(s=>{let[n,t]=s.split(':');return `export const ${n}=wrap('${t}');`;}).join('');
 const mocks={
  '@/components/app-state':`${prefix} export const useApp=()=>e.app;`,
  '@/components/ui':ui,
@@ -22,7 +22,7 @@ const mocks={
  '@/lib/vote':`${prefix} export * from ${JSON.stringify(new URL('lib/vote.ts',root).href)}; export const submitGovernanceTransaction=e.submit; export const submitReferendumVote=e.submit; export const submitDelegation=e.submit; export const submitUndelegation=e.submit; export const readAccountDelegations=async()=>[]; export const readVotingContext=async()=>e.context;`,
  '@/lib/chain-api':`${prefix} export const preconnectChainApi=()=>{}; export const getChainApi=(...args)=>new Promise((resolve,reject)=>e.chainReads.push({args,resolve,reject}));`,
  '@/lib/account-chain':`${prefix} export const readAccountVoting=(args)=>new Promise((resolve,reject)=>e.votingReads.push({args,resolve,reject}));`,
- '@/lib/gov-actions':`${prefix} export const referendumBriefs=async()=>[]; export const receivedDelegations=(...args)=>new Promise((resolve,reject)=>e.delegatorReads.push({args,resolve,reject}));`,
+ '@/lib/gov-client':`${prefix} export const referendumBriefs=async()=>[]; export const receivedDelegations=(...args)=>new Promise((resolve,reject)=>e.delegatorReads.push({args,resolve,reject}));`,
  '@/components/preimage-actions':'export const PreimageDecode=()=>null;',
  '@/lib/governance-sync':'export const notifyGovernanceChanged=()=>{};',
  '@/lib/proposal':`${prefix} export const getProposalCapabilities=async()=>e.capabilities; export const prepareProposal=(...args)=>new Promise((resolve,reject)=>e.previews.push({args,resolve,reject})); export const submitProposal=e.submit;`,

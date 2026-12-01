@@ -60,12 +60,12 @@ export default async function ReferendaPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        kicker={`${chain} · live`}
+        kicker={chain}
         title="Referenda"
         description={
           data
-            ? `Live referenda from Subscan · ${data.count.toLocaleString()} in this view.`
-            : "Live referenda from Subscan."
+            ? `Explore current and past proposals. ${data.count.toLocaleString()} match your filters.`
+            : "Explore current and past proposals. Filter by status or track."
         }
         actions={
           <ButtonLink
@@ -82,7 +82,6 @@ export default async function ReferendaPage({
         track={track}
       >
         <div className="flex flex-col gap-4">
-          {!error && data && data.rows.length >= 10 ? <ListPagination path="/referenda/" network={network} page={page} totalPages={totalPages} extra={extra} compact /> : null}
           {error ? <DataNotice kind="error" title="Data unavailable">{error}</DataNotice> : null}
           {!error ? (
             data?.rows.length ? <Panel className="divide-y divide-line">
