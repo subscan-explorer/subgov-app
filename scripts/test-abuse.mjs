@@ -44,7 +44,7 @@ assert.deepEqual(batch([2,2],2,integer),[2]);
   registerHooks({resolve(specifier,context,next){
     const mocks={
       'server-only':'export {};',
-      'next/headers':'export const headers=async()=>globalThis.abuseTest.headers;',
+      'next/headers':'export const headers=async()=>{globalThis.abuseTest.headerReads=(globalThis.abuseTest.headerReads??0)+1;return globalThis.abuseTest.headers;};',
       'next/cache':'export const unstable_cache=(fn)=>fn;',
       '@/lib/gov-reads': 'export const referendumBriefs=async()=>{globalThis.abuseTest.reads++;return []}; export const accountDeposits=referendumBriefs, receivedDelegations=referendumBriefs, nestedVotes=referendumBriefs, voteStatistics=referendumBriefs, voterTags=referendumBriefs, accountIdentities=referendumBriefs, governanceSearch=referendumBriefs;',
     };
@@ -96,3 +96,55 @@ assert.equal((await actions.referendumBriefs('polkadot',[1])).ok,true,'explicit 
 process.env.SUBGOV_ABUSE_MODE='invalid';
 assert.equal((await actions.referendumBriefs('polkadot',[1])).error.code,'unavailable','bad policy fails safely');
 console.log('Abuse protection: weighted budgets, refill, concurrency, bounded client table/workers, validation, safe errors, single-flight and retry accounting passed');
+
+// Independent layers preserve the legacy fallback while allowing ingress-owned IP limits.
+const { mode, actionBudget, upstreamBudget } = await import('../src/lib/abuse/server.ts');
+for (const name of ['SUBGOV_ABUSE_MODE','SUBGOV_ACTION_MODE','SUBGOV_UPSTREAM_MODE']) delete process.env[name];
+assert.equal(mode('action'),'off'); assert.equal(mode('upstream'),'off');
+for (const legacy of ['off','observe','enforce']) {
+  process.env.SUBGOV_ABUSE_MODE=legacy;
+  assert.equal(mode('action'),legacy); assert.equal(mode('upstream'),legacy);
+  for (const action of ['off','observe','enforce']) for (const upstream of ['off','observe','enforce']) {
+    process.env.SUBGOV_ACTION_MODE=action; process.env.SUBGOV_UPSTREAM_MODE=upstream;
+    assert.equal(mode('action'),action); assert.equal(mode('upstream'),upstream);
+  }
+  delete process.env.SUBGOV_ACTION_MODE; delete process.env.SUBGOV_UPSTREAM_MODE;
+}
+process.env.SUBGOV_ABUSE_MODE='enforce';
+process.env.SUBGOV_ACTION_MODE='off';
+assert.equal(mode('upstream'),'enforce','unset override still inherits');
+for (const invalid of ['', 'invalid']) {
+  delete process.env.SUBGOV_UPSTREAM_MODE;
+  process.env.SUBGOV_ACTION_MODE=invalid;
+  assert.throws(()=>mode('action'),ProtectionError);
+  assert.equal(mode('upstream'),'enforce','bad action mode does not alter upstream mode');
+  process.env.SUBGOV_ACTION_MODE='off'; process.env.SUBGOV_UPSTREAM_MODE=invalid;
+  assert.throws(()=>mode('upstream'),ProtectionError);
+  assert.equal(mode('action'),'off');
+}
+const resetLimits=()=>{globalThis.subgovQueryProtection.limiters={};};
+resetLimits();
+Object.assign(process.env,{SUBGOV_ACTION_MODE:'off',SUBGOV_UPSTREAM_MODE:'enforce',SUBGOV_ACTION_RATE:'invalid',SUBGOV_UPSTREAM_RATE:'1',SUBGOV_UPSTREAM_BURST:'2',SUBGOV_UPSTREAM_CONCURRENCY:'1'});
+delete process.env.SUBGOV_TRUSTED_IP_HEADER;
+const headerReads=globalThis.abuseTest.headerReads;
+const unknownBefore=globalThis.subgovQueryProtection.metrics.unknown_client;
+for(let i=0;i<5;i++)assert.equal((await actions.referendumBriefs('polkadot',[1])).ok,true);
+assert.equal(globalThis.abuseTest.headerReads,headerReads,'action off does not consult request headers');
+assert.equal(globalThis.subgovQueryProtection.metrics.unknown_client,unknownBefore);
+assert.equal(globalThis.subgovQueryProtection.limiters.action,undefined,'no fallback client bucket');
+assert.equal((await actions.referendumBriefs('invalid',[1])).error.code,'invalid','validation stays on');
+const release=await upstreamBudget();
+await assert.rejects(upstreamBudget(),error=>error.code==='limited','upstream concurrency stays enforced');
+await release();
+const release2=await upstreamBudget(); await release2();
+await assert.rejects(upstreamBudget(),error=>error.code==='limited','upstream total stays enforced');
+process.env.SUBGOV_UPSTREAM_MODE='observe';
+await (await upstreamBudget())();
+assert.ok(globalThis.subgovQueryProtection.metrics.upstream_would_limit>0);
+resetLimits();
+Object.assign(process.env,{SUBGOV_ACTION_MODE:'enforce',SUBGOV_UPSTREAM_MODE:'off',SUBGOV_ACTION_RATE:'1',SUBGOV_UPSTREAM_RATE:'invalid'});
+await actionBudget(2);
+await assert.rejects(actionBudget(1),error=>error.code==='limited');
+for(let i=0;i<5;i++)await (await upstreamBudget())();
+assert.equal(globalThis.subgovQueryProtection.limiters.upstream,undefined);
+console.log('Independent modes: legacy compatibility, overrides, invalid modes, disabled-layer isolation, validation, total/concurrency enforcement and observation passed');

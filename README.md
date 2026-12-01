@@ -130,6 +130,7 @@ branding retain their own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICE
 ### Query abuse protection
 
 Query protection is opt-in (`SUBGOV_ABUSE_MODE=off` by default) and requires no external storage.
+Use `SUBGOV_ACTION_MODE=off` with `SUBGOV_UPSTREAM_MODE=enforce` when the ingress owns real-IP limits.
 See [query abuse protection](docs/abuse-protection.md) for per-process budgets, trusted-client-IP
 configuration, monitoring and rollout. `pnpm test:abuse` exercises admission, validation and upstream
 request accounting without external services.
