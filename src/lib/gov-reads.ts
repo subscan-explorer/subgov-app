@@ -207,14 +207,13 @@ export async function accountIdentities(chain: ChainId, addresses: string[]): Pr
   const { peopleLive } = await import("@/lib/subscan-people");
   const network = parseChainParam(chain);
   const unique = [...new Set(addresses)].slice(0, 12);
-  const settled = await settledMap(unique, async (address) => [address, await peopleLive.accountIdentity(address, network)] as const);
-  return Object.fromEntries(settled.flatMap((result) => (result.status === "fulfilled" && result.value[1] ? [[result.value[0], result.value[1]]] : [])));
+  return peopleLive.accountIdentities(unique, network);
 }
 
 export type SearchHit = { group: "Referenda" | "Treasury spends" | "Bounties" | "Accounts"; href: string; title: string; detail?: string };
 
 /**
- * ⌘K search (#118): `scan/governance/search` when deployed, otherwise identity search plus `v2/scan/search` for accounts.
+ * ⌘K search (#118): `scan/governance/search` when deployed, otherwise identity-name search.
  */
 export async function governanceSearch(chain: ChainId, key: string): Promise<{ hits: SearchHit[]; titleSearch: boolean }> {
   const query = key.trim().slice(0, 100);
