@@ -24,14 +24,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         back={{ href: withChain("/referenda/", network), label: "Referenda" }}
         kicker={chain.name}
         title="OpenGov tracks"
-        description="Every OpenGov origin with its capacity, deposit and voting periods. Select a track for its curves, statistics and referenda."
+        description="Tracks group proposals by the type of decision. Compare their deposit requirements, voting periods, and approval rules."
       />
       {tracks === null ? <DataNotice kind="error">Unable to load tracks from Subscan.</DataNotice> : tracks.length === 0 ? <DataNotice kind="empty">No tracks were returned for {chain.name}.</DataNotice> : (
         <Panel className="divide-y divide-line">
           {tracks.map((track) => (
             <Link key={track.id} href={withChain(`/referenda/tracks/${track.id}/`, network)} className="grid gap-3 px-4 py-4 hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-link sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
               <div className="min-w-0">
-                <div className="font-semibold"><span className="num mr-2 text-link">#{track.id}</span>{track.displayName}</div>
+                <div className="font-semibold"><span className="num mr-2 whitespace-nowrap text-link">Track {track.id}</span>{track.displayName}</div>
                 <dl className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs">
                   {([["Prepare", track.preparePeriod], ["Decision", track.decisionPeriod], ["Confirm", track.confirmPeriod], ["Enactment", track.minEnactmentPeriod]] as const).map(([label, blocks]) => (
                     <div key={label} className="flex gap-1.5"><dt className="text-mute">{label}</dt><dd>{formatBlockPeriod(blocks, secondsPerBlock)}</dd></div>

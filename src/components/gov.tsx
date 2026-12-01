@@ -212,7 +212,7 @@ function formatVotePower(vote: Vote, token: TokenMeta) {
 export function VoteTable({ votes }: { votes: Vote[] }) {
   const chain = useChain();
   const token = tokenForChain(chain.id);
-  if (!votes.length) return <p className="text-sm text-mute">No votes indexed yet.</p>;
+  if (!votes.length) return <p className="text-sm text-mute">No votes found.</p>;
   return (
     <div className="table-scroll overflow-x-auto">
       <table className="subscan-table w-full min-w-[680px] text-left text-sm">

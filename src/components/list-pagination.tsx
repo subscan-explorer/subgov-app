@@ -21,24 +21,18 @@ export function ListPagination({
   page,
   totalPages,
   extra,
-  compact = false,
-  top = false,
 }: {
   path: string;
   network: ChainId;
   page: number;
   totalPages: number;
   extra?: Record<string, string | number | undefined>;
-  /** Top-of-list variant: page numbers only, no summary. */
-  compact?: boolean;
-  /** Distinguish a full top pagination landmark from its bottom counterpart. */
-  top?: boolean;
 }) {
   const currentPage = page + 1;
   if (totalPages <= 1) return null;
   const href = (n: number) => withChain(path, network, { ...extra, page: n > 1 ? n : undefined });
   return (
-    <nav aria-label={top || compact ? "Pagination (top)" : "Pagination"} className="pager">
+    <nav aria-label="Pagination" className="pager">
       {currentPage > 1 ? <Link className="pager-step" href={href(currentPage - 1)} aria-label="Previous page">←</Link> : <span className="pager-step is-disabled" aria-hidden="true">←</span>}
       <ol className="pager-pages">
         {pageItems(currentPage, totalPages).map((item, i) => item === "gap" ? (
@@ -52,7 +46,7 @@ export function ListPagination({
         ))}
       </ol>
       {currentPage < totalPages ? <Link className="pager-step" href={href(currentPage + 1)} aria-label="Next page">→</Link> : <span className="pager-step is-disabled" aria-hidden="true">→</span>}
-      {!compact ? <span className="pager-summary">Page {currentPage} of {totalPages.toLocaleString()}</span> : null}
+      <span className="pager-summary">Page {currentPage} of {totalPages.toLocaleString()}</span>
     </nav>
   );
 }

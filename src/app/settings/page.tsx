@@ -12,7 +12,7 @@ export default function Page() {
       <PageHeader kicker="Account" title="Settings" />
       <Panel padding="spacious" className="max-w-xl">
         <ModuleHeader title="Profile preferences" meta="Preview only — nothing is stored" />
-        <p className="mb-6 text-sm leading-6 text-mute">{account ? "These preferences are a preview and are not saved to a backend." : "Connect a wallet from the top bar to preview these preferences."}</p>
+        <p className="mb-6 text-sm leading-6 text-mute">{account ? "These settings are a preview. Changes are not saved." : "Connect a wallet from the top bar to preview these preferences."}</p>
         <form
           className="flex flex-col gap-3"
           onSubmit={(e) => {

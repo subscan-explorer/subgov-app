@@ -10,7 +10,7 @@ export default function NotFound() {
       <PageHeader kicker="404" title="This page doesn’t exist" />
       <Panel padding="spacious" className="flex flex-col items-start gap-4">
         <p className="max-w-xl text-sm leading-6 text-mute">
-          The address may be mistyped, or the record has not been indexed for the selected network yet.
+          Check the page address and selected network. This record may not be available on SubGov yet.
         </p>
         <NotFoundActions />
       </Panel>

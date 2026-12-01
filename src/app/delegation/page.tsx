@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <PageHeader
         kicker={`${chain} · OpenGov`}
         title="Delegation"
-        description="Browse every indexed OpenGov delegate, inspect their account activity, and delegate voting power to a specific track."
+        description="Explore delegates and their voting activity. Choose who votes on your behalf for each OpenGov track."
       />
       <div className="-mt-2 flex flex-wrap gap-x-5 gap-y-2">
         <ArrowLink href={withChain("/delegation/mine/", network)}>My delegations</ArrowLink>
@@ -99,12 +99,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 id="delegate-directory-title" className="section-title">Delegate directory</h2>
-            <span className="text-sm text-mute">{directory ? `${directory.count.toLocaleString()} indexed` : "Asset Hub account index"}</span>
+            <span className="text-sm text-mute">{directory ? `${directory.count.toLocaleString()} on record` : "Delegate directory"}</span>
           </div>
           <DelegateLookupForm defaultQuery={query ?? ""} />
         </div>
         {/* Ten or more delegate cards make navigation at both ends useful; use the same controls and summary in each position. */}
-        {directory && directory.rows.length >= 10 ? <div className="mb-3"><ListPagination path="/delegation/" network={network} page={page} totalPages={totalPages} extra={{ q: query }} top /></div> : null}
         {directory === null ? (
           <DataNotice kind="error">Unable to load delegates from the {chain} index. Retry in a moment.</DataNotice>
         ) : directory.rows.length === 0 ? (

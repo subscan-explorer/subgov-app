@@ -46,7 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
           <PendingBackend result={result} issue={106} what="The list of all child bounties" />
           <DataNotice kind="empty">Open a parent bounty to see its child bounties in the meantime.</DataNotice>
         </>
-      ) : rows.length === 0 ? <DataNotice kind="empty" title="No child bounties">No child bounties are indexed for {chain.name}.</DataNotice> : (
+      ) : rows.length === 0 ? <DataNotice kind="empty" title="No child bounties">No child bounties found for {chain.name}.</DataNotice> : (
         <>
           <Panel className="divide-y divide-line">{rows.map((row, index) => <ChildBountyRow key={index} row={row} network={network} />)}</Panel>
           <ListPagination path="/treasury/child-bounties/" network={network} page={page} totalPages={totalPages} extra={{ status: status === "all" ? undefined : status }} />

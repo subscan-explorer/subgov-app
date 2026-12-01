@@ -1,5 +1,6 @@
 import { listPage } from "@/lib/list-page";
 import type { Metadata } from "next";
+import { SubscanLink } from "@/components/subscan-link";
 import { AccountLink } from "@/components/account-link";
 import { DataNotice } from "@/components/data-notice";
 import { ListPagination } from "@/components/list-pagination";
@@ -29,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const count = result.available ? Number(result.data.count ?? rows.length) : 0;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker={chain.name} title={account ? `Preimages by ${shortAddr(account, 6)}` : "Preimages"} description="Calls noted on-chain for referenda to enact. Decode any of them; the account that noted a preimage can unnote it to get its deposit back." />
+      <PageHeader kicker={chain.name} title={account ? `Preimages by ${shortAddr(account, 6)}` : "Preimages"} description="Preimages store the on-chain instructions for proposals. View their details or reclaim the deposit for a preimage you submitted when eligible." />
       {!result.available ? <PendingBackend result={result} issue={100} what="The preimage list" /> : rows.length === 0 ? <DataNotice kind="empty">No preimages on record.</DataNotice> : (
         <>
           <Panel className="divide-y divide-line">
@@ -50,7 +51,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
                     {row.len != null ? <span>{Number(row.len).toLocaleString()} bytes</span> : null}
                     {author ? <span>by <AccountLink network={network} address={author.address} display={author.display} /></span> : null}
                     {deposit ? <span className="num">deposit {formatBaseUnits(String(deposit), row.decimals ?? chain.decimals) ?? deposit} {row.symbol ?? chain.symbol}</span> : null}
-                    {row.created_block ? <span className="num">#{row.created_block.toLocaleString()}</span> : null}
+                    {row.created_block ? <SubscanLink kind="block" value={row.created_block} className="num">#{row.created_block.toLocaleString()}</SubscanLink> : null}
                   </div>
                   {row.hash ? <PreimageDecode hash={row.hash} len={row.len != null ? Number(row.len) : undefined} /> : null}
                 </div>

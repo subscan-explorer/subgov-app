@@ -147,7 +147,7 @@ function NewProposalForm() {
       <PageHeader
         kicker={`${chain.name} · live`}
         title="Submit proposal"
-        description="Build the call, verify its preimage, then sign the referendum submission with your wallet. Nothing is sent before the final confirmation."
+        description="Choose what the proposal should do, review its on-chain instructions (preimage), then submit it with your wallet. You will review the details before signing."
         back={{ href: chainHref("/referenda/"), label: "Referenda" }}
       />
 

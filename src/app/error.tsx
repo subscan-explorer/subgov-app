@@ -13,7 +13,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       <PageHeader kicker="Error" title="Something went wrong" />
       <Panel padding="spacious" className="flex flex-col items-start gap-4" role="alert">
         <p className="max-w-xl text-sm leading-6 text-mute">
-          This page could not be rendered. Subscan may be temporarily unavailable — try again, or head back to the overview.
+          We could not load this page. Try again, or return to the overview.
         </p>
         {error.digest ? <p className="num text-xs text-mute">Reference {error.digest}</p> : null}
         <div className="flex flex-wrap gap-2">
