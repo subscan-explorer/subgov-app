@@ -5,11 +5,12 @@ Origin checks are not bot prevention. This first phase controls query cost **wit
 
 ## What is protected
 
-- All eight governance Actions validate chains, SS58/AccountId32 addresses, numeric IDs, page numbers,
+- All nine governance Actions validate chains, SS58/AccountId32 addresses, numeric IDs, page numbers,
   string lengths and raw batch lengths before reading data. Oversized/invalid batches are rejected.
   The Action request-body limit is 32 KiB; batch reads run at most four workers at a time.
 - Actions consume a per-client weighted token budget, including cache hits. Briefs/tags/identities cost one
   token per distinct item (minimum one); delegations/nested votes four, statistics two, search three, deposits one.
+  Complete vote analysis costs one initial token plus one per fetched page, including cache hits.
 - Every actual Subscan HTTP attempt consumes one process-wide token and one concurrency slot. This includes
   SSR reads, People/relay sources, optional requests and retries. Admission rejects immediately rather than
   creating an unbounded queue. Slots are released in `finally` after the response body is consumed.

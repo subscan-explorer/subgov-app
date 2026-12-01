@@ -76,6 +76,9 @@ assert.deepEqual(batch([2,2],2,integer),[2]);
   assert.equal((await actions.referendumBriefs('polkadot',[1])).error.code,'limited');
   globalThis.abuseTest.headers.set('x-trusted-client-ip','1.2.3.4, 5.6.7.8');
   assert.equal((await actions.referendumBriefs('polkadot',[1])).error.code,'limited');
+  const { referendumVoteAnalysis } = await import('../src/lib/vote-analysis-actions.ts');
+  assert.match((await referendumVoteAnalysis('invalid', 1)).error, /Invalid query/);
+  assert.match((await referendumVoteAnalysis('polkadot', 1)).error, /Too many queries/);
   globalThis.abuseTest.headers.set('x-trusted-client-ip','127.0.0.2');
   assert.equal((await actions.referendumBriefs('polkadot',[1])).ok,true);
 

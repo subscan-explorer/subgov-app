@@ -141,6 +141,7 @@ export function ReferendumView({
           {tab === "call" ? <CallPanel state={onChain} /> : null}
           {tab === "metadata" ? <MetadataPanel referendum={r} track={track} state={onChain} secondsPerBlock={secondsPerBlock} /> : null}
           {tab === "votes" ? <>
+            <VoteInsights referendumId={r.id} votes={live.votes} />
             <Panel padding="content">
               <ModuleHeader
                 id="votes"
@@ -158,7 +159,6 @@ export function ReferendumView({
                 <VotesPager id={r.id} page={votesPage} totalPages={Math.ceil(live.voteCount / votesPageSize)} />
               ) : null}
             </Panel>
-            <VoteInsights referendumId={r.id} votes={live.votes} />
           </> : null}
           {governancePost?.comments.length ? (
             <ExternalComments comments={governancePost.comments} count={governancePost.commentCount} />

@@ -103,9 +103,10 @@ CI runs on pull requests and pushes to `main` using GitHub-hosted runners.
 The upstream release workflow publishes images for `subscan-explorer/subgov-app`
 to `ghcr.io/subscan-explorer/subgov-app`; forks must configure their own publishing.
 Main pushes build images, and stable tags promote an already built main image.
-The workflow does not create Git tags. Operators maintain deployment configuration
-separately and must explicitly adopt the new image namespace before it can update
-an existing deployment. See [CI and release configuration](docs/ci.md).
+The workflow does not create Git tags. Flux automatically promotes the highest
+stable version tag to Production through the operations repository; main images
+update Staging. Release success confirms publication, with rollout following
+asynchronously. See [CI and release configuration](docs/ci.md).
 
 ## Project layout
 

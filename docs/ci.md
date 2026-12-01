@@ -41,17 +41,22 @@ Flux manages both environments from the `pve` branch of the private
 [`kubernetes-manifests`](https://github.com/subscan-explorer/kubernetes-manifests)
 repository. Its SubGov manifest validation also uses GitHub-hosted
 `ubuntu-24.04`, renders both overlays, and checks the image namespace, pinned
-digests, and production policy alignment. CI does not connect to the cluster.
+digests, and the stable-tag production policy. CI does not connect to the cluster.
 
 - Staging follows the highest Release run number in
   `ghcr.io/subscan-explorer/subgov-app:sha-<commit>-<run_number>`. Flux commits the
   selected image and digest to the operations repository, then deploys it.
-- Production uses an explicitly reviewed
-  `ghcr.io/subscan-explorer/subgov-app:git-<full-commit-sha>@sha256:<digest>`.
-  Promote or roll back through one operations pull request updating the
-  production deployment and the exact SHA matched by `subgov-app-production`.
-  Main pushes and version image aliases do not automatically promote Production;
-  no Git tag is required.
+- Production follows the highest stable `vMAJOR.MINOR.PATCH` image tag, pinned
+  with its digest. After validating a main commit in Staging, push a new, higher
+  stable Git tag. Release publishes that version alias and Flux commits the
+  selected tag and digest to the operations repository, then deploys it.
+  Main/SHA images and prerelease tags do not promote Production. Treat version
+  tags as immutable; moving an old tag or publishing a lower version is not a
+  rollback. Release success confirms publication; Flux reconciliation and the
+  rollout happen separately afterward.
+- To roll back, publish reverted code on main with a higher stable version. An
+  emergency older-image pin requires coordinated production policy, deployment
+  and validator changes in the operations repository.
 
 The active image source is `subgov-app` in the `staging` namespace. The active
 policies are `subgov-app-staging` and `subgov-app-production` in `flux-system`.

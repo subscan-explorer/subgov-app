@@ -543,3 +543,34 @@ a.wallet-row:hover, button.wallet-row:hover:not(:disabled) { background: color-m
 .ov-carousel-controls button { padding: 4px 8px; }
 
 .ov-carousel .ov-spot-title { min-height: 2.7em; }
+
+/* Referendum vote analysis: native-sized labels and responsive chart marks. */
+.vote-chart { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
+.vote-chart-axis { height: 144px; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 11px; color: var(--color-mute); }
+.vote-chart-plot { height: 144px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid var(--color-line); background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--color-line) calc(25% - 1px), var(--color-line) 25%); }
+.vote-chart-bin { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.vote-chart-bar { width: 24%; max-width: 20px; border-radius: 2px 2px 0 0; }
+.vote-chart-labels { display: flex; gap: 6px; margin-top: 8px; font-size: 11px; color: var(--color-mute); }
+.vote-chart-labels > span { flex: 1; min-width: 0; display: flex; justify-content: center; overflow-wrap: anywhere; }
+.vote-chart-labels i { font-style: normal; text-align: center; }
+.vote-chart-dates i { writing-mode: vertical-rl; text-align: left; }
+@media (max-width: 600px) {
+  .vote-chart-labels i { writing-mode: vertical-rl; text-align: left; }
+  .vote-chart-plot, .vote-chart-labels { gap: 3px; }
+}
+
+/* Native buttons keep the bubble chart keyboard/touch accessible. Container queries
+   reveal labels only when the rendered circle has enough room for legible text. */
+.vote-bubble-chart { position: relative; width: 100%; margin-inline: auto; }
+.vote-bubble { position: absolute; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; padding: 0; container-type: inline-size; }
+.vote-bubble[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--color-paper); }
+.vote-bubble:focus-visible { outline: 3px solid var(--color-link); outline-offset: 3px; z-index: 1; }
+.vote-bubble-label { display: none; width: 82%; min-width: 0; pointer-events: none; font-size: 12px; line-height: 1.4; text-align: center; }
+.vote-bubble-identity, .vote-bubble-address { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vote-bubble-identity { display: none; font-weight: 600; }
+.vote-bubble-long { display: none; }
+@container (min-width: 72px) { .vote-bubble-label { display: block; } }
+@container (min-width: 100px) {
+  .vote-bubble-identity, .vote-bubble-long { display: block; }
+  .vote-bubble-short { display: none; }
+}
