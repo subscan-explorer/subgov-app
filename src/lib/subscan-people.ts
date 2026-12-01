@@ -1,5 +1,6 @@
 import { activeNetwork } from "@/lib/network-server";
 import { governanceRequest, subscan, subscanApi, SUBSCAN_PAGE_SIZE, type SubscanNetwork, type SubscanUpstream } from "@/lib/pubfi";
+import { batchAccountIdentities, type IdentityAccount } from "@/lib/account-identities";
 import { accountProfileIdentity } from "@/lib/account-profile";
 
 type Envelope<T> = { code?: number; message?: string; data?: T };
@@ -28,9 +29,21 @@ const list = (data: unknown): PeopleRow[] => {
 export const peopleLive = {
   accountIdentity: async (address: string, network?: SubscanNetwork) => {
     const data = unwrap(await governanceRequest<Envelope<{ account?: { account_display?: { display?: string; identity?: boolean; people?: { display?: string } } } }>>(
-      await net(network), "v2/scan/search", { key: address },
+      await net(network), "v2/scan/search/preview", { key: address },
     ));
     return accountProfileIdentity(data?.account);
+  },
+  accountIdentities: async (addresses: string[], network?: SubscanNetwork) => {
+    const current = await net(network);
+    return batchAccountIdentities(addresses, {
+      accounts: async (address) => {
+        const data = unwrap(await governanceRequest<Envelope<{ list?: IdentityAccount[] | null }>>(
+          current, "v2/scan/accounts", { address, page: 0, row: address.length },
+        ));
+        return data?.list ?? [];
+      },
+      preview: (address) => peopleLive.accountIdentity(address, current),
+    });
   },
   roleStatistics: async (network?: SubscanNetwork) => {
     const data = unwrap(await subscan<Envelope<unknown>>(source(await net(network)), "scan/accounts/statistics", {}));
