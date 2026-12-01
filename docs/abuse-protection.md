@@ -41,7 +41,7 @@ not protection during an attack. The bounded client table still rejects new iden
 | `SUBGOV_ACTION_BURST` | `120` | Action bucket capacity; keep at least 60 to admit the largest valid batch. |
 | `SUBGOV_UPSTREAM_RATE` | `1500` | Upstream tokens refilled per minute per process: **25 QPS on average**. |
 | `SUBGOV_UPSTREAM_BURST` | `50` | Short upstream burst allowance. This is not a strict 25-requests-per-second cap. |
-| `SUBGOV_UPSTREAM_CONCURRENCY` | `8` | Active upstream HTTP attempts per process. |
+| `SUBGOV_UPSTREAM_CONCURRENCY` | `32` | Active upstream HTTP attempts per process. |
 
 When the ingress handles real-IP rate limiting, use:
 
@@ -50,7 +50,7 @@ SUBGOV_ACTION_MODE=off
 SUBGOV_UPSTREAM_MODE=enforce
 SUBGOV_UPSTREAM_RATE=1500
 SUBGOV_UPSTREAM_BURST=50
-SUBGOV_UPSTREAM_CONCURRENCY=8
+SUBGOV_UPSTREAM_CONCURRENCY=32
 ```
 
 This requires no trusted IP header in the application. The disabled Action layer does not read headers,
@@ -62,7 +62,7 @@ Ingress configuration is separate and is not changed by these application settin
 
 Budgets live in memory and are shared across server bundles **within a Node process**. Replicas and Node
 workers have independent budgets; restarts reset them. For N processes, sustained aggregate admission can
-reach N × 1500/minute, burst capacity N × 50, and concurrency N × 8. Include autoscaling limits and rolling
+reach N × 1500/minute, burst capacity N × 50, and concurrency N × 32. Include autoscaling limits and rolling
 update surge in N. These limits are not a cluster-wide or billing quota. Size per-process limits against
 upstream capacity and the **maximum** process count; replica count changes require reviewing that budget.
 The concurrency cap can reduce effective throughput below 25 QPS when responses are slow; that is intentional.

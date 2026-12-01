@@ -33,7 +33,7 @@ function limiter(scope: Scope) {
     actionBurst: scope === "action" ? setting("SUBGOV_ACTION_BURST", 120) : 120,
     upstreamRate: scope === "upstream" ? setting("SUBGOV_UPSTREAM_RATE", 1500) : 1500,
     upstreamBurst: scope === "upstream" ? setting("SUBGOV_UPSTREAM_BURST", 50) : 50,
-    concurrency: scope === "upstream" ? setting("SUBGOV_UPSTREAM_CONCURRENCY", 8) : 8,
+    concurrency: scope === "upstream" ? setting("SUBGOV_UPSTREAM_CONCURRENCY", 32) : 32,
   });
 }
 // Fixed metric names only: never log IPs, addresses, queries, URLs or credentials.
