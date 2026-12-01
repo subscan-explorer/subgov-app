@@ -34,7 +34,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
       <PageHeader
         kicker={chain.name}
         title="Treasury"
-        description="Live on-chain treasury spends and bounties from Subscan."
+        description="Follow treasury spending, payouts, and funded bounties."
       />
       <TreasuryOnChain />
       <nav aria-label="More treasury records" className="flex flex-wrap gap-2 text-sm">
@@ -71,7 +71,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
               {spends.slice(0, 5).map((s, i) => <SpendRow key={s.id ?? s.proposal_id ?? i} row={s} index={i} network={network} />)}
             </Panel>
           ) : (
-            <DataNotice kind="empty" title="No spends">No treasury spends are indexed for {chain.name}.</DataNotice>
+            <DataNotice kind="empty" title="No spends">No treasury spending records found for {chain.name}.</DataNotice>
           )}
         </section>
         <section className="min-w-0">
@@ -83,7 +83,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
               {bounties.slice(0, 5).map((b, i) => <BountyRow key={b.proposal_id ?? b.id ?? b.bounty_id ?? i} row={b} index={i} network={network} />)}
             </Panel>
           ) : (
-            <DataNotice kind="empty" title="No bounties">No bounties are indexed for {chain.name}.</DataNotice>
+            <DataNotice kind="empty" title="No bounties">No bounties found for {chain.name}.</DataNotice>
           )}
         </section>
       </div>

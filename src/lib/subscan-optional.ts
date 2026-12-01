@@ -1,3 +1,4 @@
+import { rethrowProtection } from "@/lib/abuse/core";
 import { governanceRequest, SubscanError, type SubscanNetwork } from "@/lib/pubfi";
 
 type Envelope<T> = { code?: number; message?: string; data?: T };
@@ -25,6 +26,7 @@ export async function optionalGovernance<T>(
     if (response.data == null) return { available: false, reason: "pending", message: "Subscan returned no data" };
     return { available: true, data: response.data };
   } catch (error) {
+    rethrowProtection(error);
     const status = error instanceof SubscanError ? error.status : 0;
     const message = error instanceof Error ? error.message : "Subscan request failed";
     return { available: false, reason: status === 404 || status === 405 ? "pending" : "error", message };

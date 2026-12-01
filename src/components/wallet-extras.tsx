@@ -6,7 +6,7 @@ import { sameAccount } from "@/lib/account-chain";
 import { getChainApi } from "@/lib/chain-api";
 import type { ChainConfig } from "@/lib/chains";
 import { formatBaseUnits, shortAddr } from "@/lib/format";
-import { accountIdentities } from "@/lib/gov-actions";
+import { accountIdentities } from "@/lib/gov-client";
 import { proxyAllowsGovernance } from "@/lib/wallets";
 import { decodeAddress } from "@polkadot/util-crypto";
 import { useEffect, useState } from "react";
@@ -38,7 +38,7 @@ export function useAccountSummaries(chain: ChainConfig, addresses: string[]) {
         return [list[index], (free > frozen ? free - frozen : BigInt(0)).toString()];
       })));
     }).catch(() => undefined);
-    accountIdentities(chain.id, list).then((next) => { if (!cancelled) setIdentities(next); }).catch(() => undefined);
+    accountIdentities(chain.id, list.slice(0, 12)).then((next) => { if (!cancelled) setIdentities(next); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [chain.genesisHash, chain.id, chain.rpc, key]);
   const balance = (address: string) => balances[address] ? `${formatBaseUnits(balances[address], chain.decimals) ?? "0"} ${chain.symbol}` : null;

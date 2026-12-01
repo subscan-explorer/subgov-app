@@ -1,13 +1,13 @@
 import { DataNotice } from "@/components/data-notice";
 
 /** Explains that a page waits on a Subscan/DeGov endpoint requested in a subgov issue. */
-export function PendingBackend({ result, issue, what }: { result: { reason: "pending" | "error"; message: string }; issue: number; what: string }) {
+export function PendingBackend({ result, what }: { result: { reason: "pending" | "error"; message: string }; issue: number; what: string }) {
   if (result.reason === "error") {
-    return <DataNotice kind="error" title="Data unavailable">{what} could not be loaded right now ({result.message}).</DataNotice>;
+    return <DataNotice kind="error" title="Data unavailable">{what} could not be loaded. Please try again in a moment.</DataNotice>;
   }
   return (
-    <DataNotice kind="info" title="Waiting on the data service">
-      {what} needs an index that is not deployed on this network yet (subgov #{issue}). This page fills in automatically once it is.
+    <DataNotice kind="info" title="Not available yet">
+      {what} is not available for this network on SubGov yet.
     </DataNotice>
   );
 }

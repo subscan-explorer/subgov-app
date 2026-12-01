@@ -72,7 +72,7 @@ export default async function Page({
           </div>
           <Panel padding="content">
             <ModuleHeader title="Holdings" />
-            {results[0].status === "rejected" ? <p className="mt-2 text-sm text-mute">Holdings could not be loaded.</p> : tokens.length === 0 ? <p className="mt-2 text-sm">No token balances indexed.</p> : (
+            {results[0].status === "rejected" ? <p className="mt-2 text-sm text-mute">Holdings could not be loaded.</p> : tokens.length === 0 ? <p className="mt-2 text-sm">No token balances found.</p> : (
               <ul className="mt-2 divide-y divide-line text-sm">
                 {tokens.map((t, i) => (
                   <li key={String(t.unique_id ?? i)} className="flex flex-wrap justify-between gap-3 py-2">
@@ -85,7 +85,7 @@ export default async function Page({
           </Panel>
           <Panel padding="content">
             <ModuleHeader title="Governance activity" meta={referendaCount > referenda.length ? `${Math.min(15, referenda.length)} of ${referendaCount.toLocaleString()}` : referenda.length ? `${referenda.length} votes` : undefined} />
-            {results[1].status === "rejected" ? <p className="mt-2 text-sm text-mute">Governance activity could not be loaded.</p> : referenda.length === 0 ? <p className="mt-2 text-sm">No referendum votes indexed.</p> : (
+            {results[1].status === "rejected" ? <p className="mt-2 text-sm text-mute">Governance activity could not be loaded.</p> : referenda.length === 0 ? <p className="mt-2 text-sm">No referendum votes found.</p> : (
               <ul className="mt-2 divide-y divide-line text-sm">
                 {referenda.slice(0, 15).map((r, i) => (
                   <li key={String(r.referendum_index ?? i)} className="py-2">
@@ -96,7 +96,7 @@ export default async function Page({
               </ul>
             )}
             {referendaCount > Math.min(15, referenda.length) ? (
-              <a className="mt-3 inline-flex text-sm text-link" href={`${subscanUrl}/account/${decoded}`} target="_blank" rel="noreferrer">All {referendaCount.toLocaleString()} votes on Subscan ↗</a>
+              <ArrowLink className="mt-3" href={`${subscanUrl}/account/${decoded}`} external>All {referendaCount.toLocaleString()} votes on Subscan</ArrowLink>
             ) : null}
           </Panel>
           {history.length > 0 ? (

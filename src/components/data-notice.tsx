@@ -25,7 +25,7 @@ export function DataNotice({ kind = "coming-soon", title, children }: { kind?: D
       <Icon size={28} strokeWidth={1.5} aria-hidden="true" className={`mx-auto mb-4 ${kind === "error" ? "text-nay" : "text-mute"}`} />
       <h2 className="font-display text-lg">{heading}</h2>
       <p className="mx-auto mt-2 max-w-xl break-words text-sm leading-6 text-mute">
-        {children ?? "This data source is not available through the connected Subscan provider yet."}
+        {children ?? "This information is not available on SubGov yet."}
       </p>
     </Panel>
   );

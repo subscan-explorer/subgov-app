@@ -71,7 +71,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         back={{ href: withChain("/fellowship/referenda/", network), label: "Fellowship referenda" }}
         kicker={`${chain.name} · Fellowship #${id}`}
         title={referendum ? fellowshipTitle(referendum, `Fellowship referendum #${id}`) : `Fellowship referendum #${id}`}
-        description="Technical Fellowship referendum data indexed by Subscan."
+        description="Follow this Technical Fellowship proposal and its voting progress."
       />
       {!supported ? <DataNotice kind="empty" title={`Fellowship is not available on ${chain.name}`}>This network does not expose the Technical Fellowship collective.</DataNotice>
         : referendum === null ? <DataNotice kind="error">Unable to load this Fellowship referendum from Subscan.</DataNotice>
