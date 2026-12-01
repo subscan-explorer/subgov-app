@@ -24,7 +24,7 @@ export function PreimageDecode({ hash, len }: { hash: string; len?: number }) {
   };
   return (
     <div className="w-full">
-      <TextButton type="button" tone="neutral" onClick={toggle} aria-expanded={open}>{open ? "Hide call" : "Decode call"}</TextButton>
+      <TextButton type="button" tone="neutral" onClick={toggle} aria-expanded={open}>{open ? "Hide call details" : "View call details"}</TextButton>
       {open ? (
         <div className="mt-2 rounded-2xl bg-panel-2/50 p-3">
           {state.loading ? <p className="text-xs text-mute" role="status">Reading the preimage…</p>
@@ -43,7 +43,7 @@ export function UnnotePreimage({ hash, author }: { hash: string; author?: string
   const { account } = useApp();
   if (!account || !author || !sameAccount(account, author)) return null;
   return (
-    <TxDialog chain={chain} title="Unnote preimage" triggerLabel="Unnote" size="sm" submitLabel="Sign & unnote"
+    <TxDialog chain={chain} title="Reclaim preimage deposit" triggerLabel="Reclaim deposit" size="sm" submitLabel="Sign & reclaim"
       successText="The preimage deposit is released. The bytes remain stored if the chain still requests them."
       build={(api, { address }) => buildUnnotePreimage(api, hash, address)}>
       <p className="text-sm leading-6">Releases your deposit for preimage <span className="num break-all">{hash}</span>. The bytes are removed only when the chain no longer requests them; a requested preimage remains available for enactment.</p>

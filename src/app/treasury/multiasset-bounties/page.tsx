@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <div className="flex flex-col gap-6">
       <PageHeader back={{ href: withChain("/treasury/bounties/", network), label: "Bounties" }} kicker={`${governanceChains[network].name} · Treasury`} title="Multi-asset bounties"
-        description="Bounties funded in USDT, USDC or another asset, read straight from the multiAssetBounties pallet." />
+        description="Explore bounties funded in USDT, USDC, or other assets." />
       <MultiAssetBountyList />
     </div>
   );

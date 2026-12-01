@@ -8,7 +8,7 @@ import { anchorComment, bodyParts, commentAnchor, quoteBody, threadComments } fr
 import { discussionRequest, type DiscussionComment, type DiscussionPage, type DiscussionTarget } from "@/lib/discussion";
 import { degovCapabilities, type DegovCapabilities } from "@/lib/discussion-capabilities";
 import { formatBaseUnits, formatDate, shortAddr } from "@/lib/format";
-import { voterTags, type VoterTag } from "@/lib/gov-actions";
+import { voterTags, type VoterTag } from "@/lib/gov-client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -102,7 +102,7 @@ export function CommentThread({
   useEffect(() => {
     if (referendumIndex == null || !authors) return;
     let cancelled = false;
-    voterTags(chain.id, referendumIndex, authors.split(",")).then((next) => { if (!cancelled) setTags(next); }).catch(() => undefined);
+    voterTags(chain.id, referendumIndex, authors.split(",").filter((address) => !/^0x[0-9a-f]{40}$/i.test(address)).slice(0, 40)).then((next) => { if (!cancelled) setTags(next); }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [authors, chain.id, referendumIndex]);
 

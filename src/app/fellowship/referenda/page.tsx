@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         back={{ href: withChain("/fellowship/", network), label: "Fellowship" }}
         kicker={chain.name}
         title="Fellowship referenda"
-        description={rows ? `Technical Fellowship decisions indexed from the network that hosts the collective. ${count.toLocaleString()} referenda.` : "Technical Fellowship decisions indexed from the network that hosts the collective."}
+        description={rows ? `Proposals voted on by Technical Fellowship members. ${count.toLocaleString()} referenda.` : "Proposals voted on by Technical Fellowship members."}
       />
       <ReferendaBrowser
         path="/fellowship/referenda/"
@@ -50,7 +50,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         {!supported ? <DataNotice kind="empty" title={`Fellowship is not available on ${chain.name}`}>This network does not expose the Technical Fellowship collective.</DataNotice>
           : rows === null ? <DataNotice kind="error">Unable to load Fellowship referenda for this track. Retry or select another track.</DataNotice> : rows.length === 0 ? <DataNotice kind="empty">No Fellowship referenda were returned for {track !== null ? "this track" : chain.name}.</DataNotice> : (
           <>
-          <ListPagination path="/fellowship/referenda/" network={network} page={page} totalPages={totalPages} extra={extra} compact />
           <Panel className="divide-y divide-line">
             {rows.map((r) => (
               <RecordRow
