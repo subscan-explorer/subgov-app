@@ -1,13 +1,13 @@
 "use client";
 
 import { TxDialog } from "@/components/tx-dialog";
-import { Badge, ModuleHeader, Panel, StatusBadge } from "@/components/ui";
+import { ArrowLink, Badge, ModuleHeader, Panel, StatusBadge } from "@/components/ui";
 import { formatPlanck } from "@/components/undelegate";
 import { useChainHref } from "@/hooks/use-chain-href";
 import { readAccountVoting, type AccountVotingSnapshot } from "@/lib/account-chain";
 import { unlockPlan, voteBalance, type TrackVote } from "@/lib/account-voting";
 import type { ChainConfig } from "@/lib/chains";
-import { referendumBriefs, type ReferendumBrief } from "@/lib/gov-actions";
+import { referendumBriefs, type ReferendumBrief } from "@/lib/gov-client";
 import { convictionFromName } from "@/lib/vote";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -66,7 +66,7 @@ function AccountVotesForAccount({ chain, address, canSign }: { chain: ChainConfi
   useEffect(() => {
     if (!ids.length) return;
     let cancelled = false;
-    referendumBriefs(chain.id, ids)
+    referendumBriefs(chain.id, [...new Set(ids)].slice(0, 60))
       .then((rows) => { if (!cancelled) setBriefs(new Map(rows.map((row) => [row.id, row]))); })
       .catch(() => {});
     return () => { cancelled = true; };
@@ -171,7 +171,10 @@ function AccountVotesForAccount({ chain, address, canSign }: { chain: ChainConfi
         </Panel>
       ))}
       {!voteCount && plan.lockedBefore === BigInt(0) ? (
-        <Panel padding="content"><p className="text-sm text-mute">No conviction votes or voting locks on {chain.name}. <Link className="text-link" href={chainHref("/referenda/", { status: "deciding" })}>Browse deciding referenda</Link></p></Panel>
+        <Panel padding="content" className="flex flex-col items-start gap-3">
+          <p className="text-sm text-mute">No conviction votes or voting locks on {chain.name}.</p>
+          <ArrowLink href={chainHref("/referenda/", { status: "deciding" })}>Browse deciding referenda</ArrowLink>
+        </Panel>
       ) : null}
     </div>
   );

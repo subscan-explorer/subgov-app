@@ -7,7 +7,7 @@ export function RecordUnavailable({ title, back }: { title: string; back: { href
     <div className="flex flex-col gap-6">
       <PageHeader back={back} title={title} />
       <DataNotice kind="error" title="Data unavailable">
-        Subscan did not return this record right now. It may still exist — reload the page in a moment, or open it from the list.
+        We could not load this record. Try reloading the page in a moment, or return to the list.
       </DataNotice>
     </div>
   );

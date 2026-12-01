@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <div className="flex flex-col gap-6">
       <PageHeader kicker={governanceChains[network].name} title="Whitelisted calls"
-        description="Call hashes the Technical Fellowship has whitelisted. A Whitelisted Caller referendum can dispatch them with root origin; each entry is removed once dispatched." />
+        description="Proposal calls approved by the Technical Fellowship for use in the Whitelisted Caller track. Each entry is removed after execution." />
       <WhitelistList />
     </div>
   );
