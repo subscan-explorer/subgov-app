@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { encodeAddress } from "@polkadot/util-crypto";
 import { Addr } from "@/components/gov";
+import { MetaSkeleton } from "@/components/loading-skeleton";
 import { MetaItem, MetaList, ModuleHeader, Panel } from "@/components/ui";
 import { useChain } from "@/hooks/use-chain-href";
 import { getChainApi } from "@/lib/chain-api";
@@ -11,7 +12,12 @@ import { readAssetMeta } from "@/lib/treasury-chain";
 import { assetKindMeta, isLocalPayout, locatableAsset, type AssetMeta } from "@/lib/asset-kind";
 import { exactSpendAmount, proposalBeneficiary, proposalSpends } from "@/lib/proposal-spends";
 
-export function ProposalRequests({ proposal, error, loaded }: { proposal?: DecodedProposal | null; error?: string | null; loaded: boolean }) {
+/**
+ * Treasury payments requested by the proposal call. While the chain read is pending the card is only reserved
+ * (as a skeleton) when `expectPayments` says the track usually carries one; otherwise it appears once decoded.
+ * Every state resolves: a decoded call without payments or a referendum without a proposal hides the card.
+ */
+export function ProposalRequests({ proposal, error, loaded, expectPayments = true }: { proposal?: DecodedProposal | null; error?: string | null; loaded: boolean; expectPayments?: boolean }) {
   const chain = useChain();
   const requests = useMemo(() => proposal?.status === "decoded" ? proposalSpends(proposal.tree) : [], [proposal]);
   const scope = JSON.stringify([chain.id, requests]);
@@ -30,9 +36,10 @@ export function ProposalRequests({ proposal, error, loaded }: { proposal?: Decod
   }, [chain, requests, scope]);
   if (proposal?.status === "decoded" && !requests.length) return null;
   if (loaded && !proposal && !error) return null;
+  if (!loaded && !error && !expectPayments) return null;
   return <Panel padding="content">
     <ModuleHeader title="Requested payments" />
-    {!requests.length ? <p className="text-sm text-mute" role="status">{error ? "Requested payments could not be read from the chain." : proposal?.status === "missing" ? `Requested payments unavailable: ${proposal.reason}.` : "Reading requested payments from the proposal…"}</p> : <>
+    {!requests.length ? !loaded && !error ? <MetaSkeleton label="Reading requested payments from the proposal" /> : <p className="text-sm text-mute">{error ? "Requested payments could not be read from the chain." : proposal?.status === "missing" ? `Requested payments unavailable: ${proposal.reason}.` : "No payments could be read from the proposal."}</p> : <>
       <p className="mb-4 text-xs leading-5 text-mute">Treasury calls in this proposal. These are requested payments; execution and delivery depend on the proposal outcome and call conditions.</p>
       <div className="divide-y divide-line">{requests.map((request, index) => {
         const asset = metadata?.scope === scope ? metadata.assets[index] : request.native ? chain : assetKindMeta(request.assetKind, chain);

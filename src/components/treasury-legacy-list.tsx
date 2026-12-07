@@ -8,7 +8,7 @@ import { formatBaseUnits } from "@/lib/format";
 import { SUBSCAN_PAGE_SIZE } from "@/lib/pubfi";
 import type { ChainId } from "@/lib/types";
 import { listOf, optionalGovernance } from "@/lib/subscan-optional";
-import { rowAddress, rowAmountDisplay, rowStatus, type TreasuryRow } from "@/lib/subscan-treasury";
+import { rowAddress, rowAmountDisplay, rowStatus, rowTitle, type TreasuryRow } from "@/lib/subscan-treasury";
 
 type Kind = "proposals" | "tips" | "burns";
 
@@ -37,7 +37,7 @@ export async function TreasuryLegacyList({ kind, network, page }: { kind: Kind; 
       const id = row.proposal_id ?? row.id ?? index;
       const beneficiary = rowAddress(row, "beneficiary");
       return <RecordRow key={id} href={`${chain.subscanUrl}/treasury/${id}`} id={`#${id}`} badges={<StatusBadge status={rowStatus(row)} />}
-        title={row.title || row.description || `Treasury proposal #${id}`} meta={beneficiary !== "—" ? `Beneficiary ${short(beneficiary)}` : undefined} valueLabel="Value" value={rowAmountDisplay(row, network)} />;
+        title={rowTitle(row, `Treasury proposal #${id}`)} meta={beneficiary !== "—" ? `Beneficiary ${short(beneficiary)}` : undefined} valueLabel="Value" value={rowAmountDisplay(row, network)} />;
     }
     if (kind === "tips") {
       const hash = String(row.hash ?? row.tip_hash ?? index);
