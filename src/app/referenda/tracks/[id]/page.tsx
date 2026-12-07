@@ -36,7 +36,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const trackStats = stats.available ? stats.data.track : undefined;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader back={{ href: withChain("/referenda/tracks/", network), label: "Tracks" }} kicker={`${chain.name} · track #${track.id}`} title={track.displayName} description={track.description} />
+      <PageHeader back={{ href: withChain("/referenda/tracks/", network), label: "Tracks" }} kicker={`Track #${track.id}`} title={track.displayName} description={track.description} />
       <StatStrip items={[
         { label: "Active referenda", value: active ? active.count.toLocaleString() : track.activeCount?.toLocaleString() ?? "—" },
         { label: "Max deciding", value: track.maxDeciding || "—" },

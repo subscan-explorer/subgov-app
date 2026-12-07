@@ -15,7 +15,7 @@ export default function Page() {
   if (!account) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader kicker={chain.name} title="Account" />
+        <PageHeader title="Account" />
         <DataNotice kind="info" title="Connect your wallet">
           Choose a wallet and account to review it here before signing any governance action.
         </DataNotice>
@@ -25,7 +25,7 @@ export default function Page() {
   }
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker={`${chain.name} · connected`} title={identity ?? "Account"} />
+      <PageHeader kicker={identity ? "Account" : undefined} title={identity ?? "Account"} />
       <AccountTabs active="/account/" />
       <Panel padding="content" className="max-w-2xl">
         <ModuleHeader title={readOnly ? "Watch-only account" : "Signing account"} />

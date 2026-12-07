@@ -69,7 +69,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <div className="flex flex-col gap-6">
       <PageHeader
         back={{ href: withChain("/fellowship/referenda/", network), label: "Fellowship referenda" }}
-        kicker={`${chain.name} · Fellowship #${id}`}
+        kicker={`Fellowship referendum #${id}`}
         title={referendum ? fellowshipTitle(referendum, `Fellowship referendum #${id}`) : `Fellowship referendum #${id}`}
         description="Follow this Technical Fellowship proposal and its voting progress."
       />

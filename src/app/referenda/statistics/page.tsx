@@ -30,7 +30,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        back={{ href: withChain("/referenda/", network), label: "Referenda" }}
         title="Referendum statistics"
         description={`Pass rate across all OpenGov tracks, by month and by track. Months are UTC and grouped by ${timeAxis === "submitted" ? "submission" : "final outcome"} time.`}
         actions={<ButtonLink variant="ghost" className="subscan-action-link" href={withChain("/referenda/statistics/", network, { axis: timeAxis === "submitted" ? undefined : "submitted" })}>Group by {timeAxis === "submitted" ? "outcome" : "submission"} time</ButtonLink>}

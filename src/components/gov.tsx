@@ -215,7 +215,7 @@ export function VoteTable({ votes }: { votes: Vote[] }) {
   if (!votes.length) return <p className="text-sm text-mute">No votes found.</p>;
   return (
     <div className="table-scroll overflow-x-auto">
-      <table className="subscan-table w-full min-w-[680px] text-left text-sm">
+      <table className="subscan-table stack-table w-full min-w-[680px] text-left text-sm">
         <thead className="text-xs font-medium text-mute">
           <tr>
             <th scope="col">Voter</th>
@@ -229,17 +229,17 @@ export function VoteTable({ votes }: { votes: Vote[] }) {
         <tbody>
           {votes.map((v) => (
             <tr key={`${v.relayChain ? "relay" : "hub"}-${v.voter}-${v.extrinsicIndex ?? v.at}-${v.side}`} className="group">
-              <td>
+              <td data-primary>
                 <Addr address={v.voter} identity={v.identity} />
               </td>
-              <td className={v.side === "Aye" ? "text-aye" : v.side === "Nay" ? "text-nay" : "text-abs"}>
+              <td data-label="Side" className={v.side === "Aye" ? "text-aye" : v.side === "Nay" ? "text-nay" : "text-abs"}>
                 {v.side}
                 {v.split ? <span className="ml-2 align-middle" title={v.split === "SplitAbstain" ? "Part of a split vote with abstain" : "Part of a split aye/nay vote"}><Badge>{v.split === "SplitAbstain" ? "Split abstain" : "Split"}</Badge></span> : null}
               </td>
-              <td className="num whitespace-nowrap ">{formatBalance(v.amount, token)}</td>
-              <td>{v.conviction}</td>
-              <td className="num whitespace-nowrap">{formatVotePower(v, token)}</td>
-              <td className="min-w-28 text-mute">{v.at ? formatDate(v.at) : "—"}</td>
+              <td data-label="Amount" className="num whitespace-nowrap">{formatBalance(v.amount, token)}</td>
+              <td data-label="Conviction">{v.conviction}</td>
+              <td data-label="Voting power" className="num whitespace-nowrap">{formatVotePower(v, token)}</td>
+              <td data-label="Time" className="min-w-28 text-mute">{v.at ? formatDate(v.at) : "—"}</td>
             </tr>
           ))}
         </tbody>

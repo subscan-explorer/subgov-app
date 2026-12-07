@@ -30,12 +30,12 @@ export function AccountTabs({ active }: { active: string }) {
 }
 
 /** Renders `children` with the connected account, or a connect prompt. */
-export function AccountGate({ title, active, children }: { title: string; active: string; children: (props: { account: string; chain: ChainConfig }) => React.ReactNode }) {
+export function AccountGate({ title, active, back, children }: { title: string; active: string; back?: { href: string; label: string }; children: (props: { account: string; chain: ChainConfig }) => React.ReactNode }) {
   const { account, openWalletDialog } = useApp();
   const chain = useChain();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker={`${chain.name} · account`} title={title} />
+      <PageHeader back={back} title={title} />
       <AccountTabs active={active} />
       {account ? children({ account, chain }) : (
         <>

@@ -21,8 +21,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        back={{ href: withChain("/referenda/", network), label: "Referenda" }}
-        kicker={chain.name}
         title="OpenGov tracks"
         description="Tracks group proposals by the type of decision. Compare their deposit requirements, voting periods, and approval rules."
       />

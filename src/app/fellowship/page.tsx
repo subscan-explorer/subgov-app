@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const hasActivity = Boolean(stats && ["fellowship_members", "active_fellowship_members", "voting_total", "confirm_total", "OriginsCount"].some((key) => Number(stats[key] ?? 0) > 0));
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker={chain.name} title="Fellowship" description="Explore Technical Fellowship members and their governance activity." />
+      <PageHeader title="Fellowship" description="Explore Technical Fellowship members and their governance activity." />
       {!supported ? <DataNotice kind="empty" title={`Fellowship is not available on ${chain.name}`}>This network does not expose the Technical Fellowship collective.</DataNotice>
         : !stats ? <DataNotice kind="error">Unable to load fellowship statistics.</DataNotice> : (
         !hasActivity ? <Empty>No Fellowship activity found for {chain.name}.</Empty> : <>
