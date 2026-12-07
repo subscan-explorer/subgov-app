@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { encodeAddress } from "@polkadot/util-crypto";
 import { Addr } from "@/components/gov";
-import { MetaItem, MetaList, ModuleHeader, Panel } from "@/components/ui";
+import { CallName, MetaItem, MetaList, ModuleHeader, Panel } from "@/components/ui";
 import { useChain } from "@/hooks/use-chain-href";
 import { getChainApi } from "@/lib/chain-api";
 import type { DecodedProposal } from "@/lib/call-chain";
@@ -45,7 +45,7 @@ export function ProposalRequests({ proposal, error, loaded }: { proposal?: Decod
             <MetaItem label="Amount" value={<span className="num break-all">{request.amount == null ? "Unavailable" : `${exactSpendAmount(request.amount, asset.decimals)} ${asset.symbol}`}</span>} />
             <MetaItem label="Beneficiary" value={address ? <Addr address={address} /> : "See beneficiary location in Call"} />
             <MetaItem label="Payout chain" value={local ? chain.name : "Remote or unrecognized location · see Call"} />
-            <MetaItem label="Call" value={request.call} />
+            <MetaItem label="Call" value={request.call ? <CallName value={request.call} /> : "—"} />
           </MetaList>
         </div>;
       })}</div>

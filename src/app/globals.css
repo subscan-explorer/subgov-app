@@ -187,7 +187,8 @@ textarea.subscan-input { display: block; height: auto; min-height: 112px; resize
 /* ---------- Type scale: 12 / 14 / 15 (row titles) / 18 (sections) / 24–28 (pages) ---------- */
 .page-title { font-size: 32px; font-weight: 400; line-height: 1.12; letter-spacing: -0.03em; }
 @media (min-width: 768px) { .page-title { font-size: 40px; } }
-.section-title { font-size: 20px; font-weight: 400; line-height: 1.3; letter-spacing: -0.01em; }
+.section-title { font-size: 18px; font-weight: 400; line-height: 1.3; letter-spacing: -0.01em; }
+@media (min-width: 640px) { .section-title { font-size: 20px; } }
 
 /* ---------- RecordRow: one anatomy for every record list ---------- */
 .record-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 6px; align-items: start; padding: 16px; }
@@ -233,6 +234,8 @@ textarea.subscan-input { display: block; height: auto; min-height: 112px; resize
   .stat-strip[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-strip[data-cols="4"] > .stat-cell:nth-child(3) { border-left: 0; }
   .stat-strip[data-cols="4"] > .stat-cell:nth-child(n + 3) { border-top: 1px solid var(--color-line); }
+  .stat-strip[data-cols="3"][data-wrap] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-strip[data-cols="3"][data-wrap] > .stat-cell:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--color-line); }
 }
 
 /* ---------- Filters: one scrollable row on phones, wrapping row on wider screens ---------- */
@@ -382,8 +385,8 @@ main#main-content { transition: opacity var(--dur-base) var(--ease-out); }
 
 /* Approval chart */
 .ov-chart { position: relative; display: grid; flex: 1; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 10px; min-height: 210px; margin-top: 18px; padding-top: 34px; }
-.ov-ref-line { position: absolute; right: 0; bottom: calc(22px + (100% - 56px) * 0.5); left: 0; border-top: 1.5px dashed var(--ov-line); pointer-events: none; }
-.ov-ref-line span { position: absolute; top: -20px; right: 0; color: var(--ov-faint); font-size: 11px; }
+.ov-ref-line { position: absolute; z-index: 1; right: 0; bottom: calc(22px + (100% - 56px) * 0.5); left: 0; border-top: 1.5px dashed var(--ov-line); pointer-events: none; }
+.ov-ref-line span { position: absolute; top: -9px; left: 0; padding: 0 6px; border-radius: 999px; background: var(--ov-card); color: var(--ov-faint); font-size: 11px; line-height: 16px; }
 .ov-col { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 8px; }
 .ov-col-track { position: relative; display: flex; width: 100%; max-width: 44px; flex: 1; align-items: flex-end; }
 .ov-col-bar { position: relative; display: block; width: 100%; min-height: 4px; border-radius: 14px; background: var(--ov-approval-bar); transform-origin: bottom; animation: ov-grow-y 800ms var(--ease-out) both; transition: background var(--dur-base) var(--ease-out); }
