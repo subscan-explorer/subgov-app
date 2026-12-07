@@ -9,7 +9,9 @@ overrides:
   'next>sharp': '-'
   # Security fixes outside the ranges requested by legacy transitive consumers.
   'decode-uri-component@<0.5.1': '0.5.1'
-  'minimatch@>=10 <11': '11.0.1'
+  'minimatch@>=10 <11': '11.0.10'
+  'ws@>=7.0.0 <7.5.14': '7.5.14'
+  'ws@>=8.0.0 <8.23.0': '8.23.0'
 
 patchedDependencies:
   # query-string 7's public API stays unchanged; the patched decoder is ESM-only.
