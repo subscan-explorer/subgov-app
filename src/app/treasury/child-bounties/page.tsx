@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const totalPages = result.available ? Math.max(1, Math.ceil(Number(result.data.count ?? rows.length) / SUBSCAN_PAGE_SIZE)) : 1;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader back={{ href: withChain("/treasury/bounties/", network), label: "Bounties" }} kicker={`${chain.name} · Treasury`} title="Child bounties" description="Work split out of parent bounties and paid by their curators." />
+      <PageHeader title="Child bounties" description="Work split out of parent bounties and paid by their curators." />
       <ChoiceGroup aria-label="Child bounty status">
         {STATUSES.map((value) => (
           <Link key={value} href={withChain("/treasury/child-bounties/", network, { status: value === "all" ? undefined : value })} aria-current={value === status ? "page" : undefined}

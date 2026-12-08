@@ -1,5 +1,6 @@
 import { activeNetwork } from "@/lib/network-server";
 import { formatRowBalance, tokenFromRow } from "@/lib/tokens";
+import { readableTitle } from "@/lib/format";
 import { governanceRequest, subscan, SUBSCAN_PAGE_SIZE, type SubscanNetwork, type SubscanUpstream } from "@/lib/pubfi";
 import { governanceUpstream } from "@/lib/subscan-request";
 import { relaySpendSource, spendHistoryPage, type SpendSource } from "@/lib/treasury-history";
@@ -109,7 +110,7 @@ export const treasuryLive = {
     query<unknown>(await net(network), "scan/bounties/proposal", { proposal_id: id }).then(one<TreasuryRow>),
 };
 
-export const rowTitle = (row: TreasuryRow, fallback: string) => row.title || row.description || row.name || fallback;
+export const rowTitle = (row: TreasuryRow, fallback: string) => readableTitle([row.title, row.description, row.name], fallback);
 /** Raw base-unit amount from Subscan (prefer nested asset payload). */
 export const rowAmount = (row: TreasuryRow) => tokenFromRow(row).amount;
 /** Human-readable amount with correct token symbol and decimals. */

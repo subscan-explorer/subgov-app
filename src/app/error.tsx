@@ -10,7 +10,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   useEffect(() => { console.error(error); }, [error]);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker="Error" title="Something went wrong" />
+      <PageHeader title="Something went wrong" />
       <Panel padding="spacious" className="flex flex-col items-start gap-4" role="alert">
         <p className="max-w-xl text-sm leading-6 text-mute">
           We could not load this page. Try again, or return to the overview.

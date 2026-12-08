@@ -145,7 +145,6 @@ function NewProposalForm() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        kicker={`${chain.name} · live`}
         title="Submit proposal"
         description="Choose what the proposal should do, review its on-chain instructions (preimage), then submit it with your wallet. You will review the details before signing."
         back={{ href: chainHref("/referenda/"), label: "Referenda" }}

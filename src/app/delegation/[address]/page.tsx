@@ -6,7 +6,6 @@ import { CopyButton } from "@/components/copy-button";
 import { shortAddr } from "@/lib/format";
 import Link from "next/link";
 import { withChain } from "@/lib/chain-query";
-import { governanceChains } from "@/lib/chains";
 import { activeNetwork } from "@/lib/network-server";
 import { liveTracks } from "@/lib/subscan-data";
 import { formatBalance, tokenForNetwork } from "@/lib/tokens";
@@ -33,7 +32,6 @@ export default async function Page({
   const { address } = await params;
   const { chain: chainParam } = await searchParams;
   const network = await activeNetwork(chainParam);
-  const chainLabel = governanceChains[network].name;
   const decoded = decodeURIComponent(address);
   let profile: Awaited<ReturnType<typeof liveDelegate>> | undefined;
   let supporters: Awaited<ReturnType<typeof liveDelegateSupporters>> = [];
@@ -62,7 +60,7 @@ export default async function Page({
     <div className="flex flex-col gap-6">
       <PageHeader
         back={{ href: withChain("/delegation/", network), label: "Delegate directory" }}
-        kicker={`${chainLabel} · OpenGov delegate`}
+        kicker="Delegate"
         title={display !== decoded ? display : shortAddr(decoded, 8)}
         actions={<DelegateDialog target={decoded} label={display !== decoded ? display : undefined} tracks={tracks} />}
       />

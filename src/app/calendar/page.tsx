@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const dayEvents = day ? byDay.get(day) ?? [] : [];
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker={chain.name} title="Governance calendar" description="Follow voting deadlines, scheduled proposal execution, treasury spend periods, and bounty expiry dates. Future times are estimates. All times are UTC." />
+      <PageHeader title="Governance calendar" description="Follow voting deadlines, scheduled proposal execution, treasury spend periods, and bounty expiry dates. Future times are estimates. All times are UTC." />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Link className="rounded-full bg-panel px-3 py-2 text-sm text-mute hover:text-paper" href={href({ month: monthKey(year, month - 1), day: undefined })} aria-label="Previous month">←</Link>

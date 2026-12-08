@@ -31,7 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const maxVotes = data?.by_origin?.reduce((m, row) => (big(row.votes) > m ? big(row.votes) : m), BigInt(1)) ?? BigInt(1);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader back={{ href: withChain("/delegation/", network), label: "Delegation" }} kicker={chain.name} title="Delegation statistics" description="How much voting power is delegated, on which tracks, and to whom." />
+      <PageHeader back={{ href: withChain("/delegation/", network), label: "Delegation" }} title="Delegation statistics" description="How much voting power is delegated, on which tracks, and to whom." />
       {!result.available ? <PendingBackend result={result} issue={103} what="Delegation statistics" /> : data ? (
         <>
           <StatStrip items={[
