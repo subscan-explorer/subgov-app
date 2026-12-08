@@ -60,7 +60,6 @@ export default async function ReferendaPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        kicker={chain}
         title="Referenda"
         description={
           data

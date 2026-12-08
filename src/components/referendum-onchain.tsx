@@ -3,6 +3,7 @@
 import { CallTreeView } from "@/components/call-tree-view";
 import { MetaItem, MetaList, ModuleHeader, Panel } from "@/components/ui";
 import { useChain } from "@/hooks/use-chain-href";
+import { withinChainTimeout } from "@/lib/chain-api";
 import { readReferendumOnChain, type OnChainReferendum } from "@/lib/call-chain";
 import { callCount } from "@/lib/call-tree";
 import { formatBlockPeriod, formatDot, shortAddr } from "@/lib/format";
@@ -20,7 +21,7 @@ export function useReferendumOnChain(referendum: Referendum, decodeProposal: boo
     let request = 0;
     const refresh = () => {
       const current = ++request;
-      readReferendumOnChain({ rpc: chain.rpc, genesisHash: chain.genesisHash, id: referendum.id, fallbackHash: referendum.preimageHash || undefined, decimals: chain.decimals, decodeProposal })
+      withinChainTimeout(readReferendumOnChain({ rpc: chain.rpc, genesisHash: chain.genesisHash, id: referendum.id, fallbackHash: referendum.preimageHash || undefined, decimals: chain.decimals, decodeProposal }))
         .then((data) => { if (!cancelled && current === request) setState({ scope, data, error: null }); })
         .catch((cause) => { if (!cancelled && current === request) setState({ scope, data: null, error: cause instanceof Error ? cause.message : "Could not read the chain" }); });
     };

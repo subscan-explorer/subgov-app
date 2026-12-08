@@ -4,6 +4,7 @@ import { useSubmissionLock, useWalletScope } from "@/hooks/use-submission-lock";
 
 import { ProxyNote } from "@/components/wallet-extras";
 import { Modal } from "@/components/modal";
+import { LineSkeleton } from "@/components/loading-skeleton";
 import { useApp } from "@/components/app-state";
 import { SubscanLink } from "@/components/subscan-link";
 import { CopyButton } from "@/components/copy-button";
@@ -53,6 +54,7 @@ export function Tally({
   compact,
   approvalOnly,
   approvalThreshold,
+  thresholdPending,
 }: {
   aye: string | null;
   nay: string | null;
@@ -65,6 +67,8 @@ export function Tally({
   approvalOnly?: boolean;
   /** Minimum approval (0–100) at this point of the decision period. */
   approvalThreshold?: number | null;
+  /** The threshold is still being read from the chain: reserve its line. */
+  thresholdPending?: boolean;
 }) {
   const chain = useChain();
   if (approvalOnly) {
@@ -86,7 +90,7 @@ export function Tally({
           <span className={approval >= approvalThreshold ? "text-aye" : "text-nay"}>{approval >= approvalThreshold ? "Above" : "Below"} the approval threshold</span>
           {" "}· needs {pctOrDash(approvalThreshold)} now
         </p>
-      ) : null}
+      ) : thresholdPending ? <LineSkeleton label="Reading current decision thresholds" /> : null}
       {hasBar ? (
         <div className="relative">
           <div className="flex h-2 overflow-hidden rounded-full bg-ink">
@@ -161,11 +165,13 @@ export function Curve({
           {nowX != null ? <line x1={nowX} x2={nowX} y1={0} y2={h} stroke="var(--color-mute)" strokeWidth="1" strokeDasharray="3 3" /> : null}
           {nowX != null && nowY != null ? <circle cx={nowX} cy={nowY} r="4.5" fill="var(--color-panel)" stroke="var(--color-chart-approval)" strokeWidth="2" /> : null}
         </svg>
+        <span aria-hidden="true" />
+        <div className="flex justify-between text-[10px] leading-none text-mute" aria-hidden="true"><span>Start</span><span>Decision period end</span></div>
       </div>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-mute">
-        {approval ? <span><i className="mr-1.5 inline-block size-1.5 rounded-full bg-chart-approval" />Approval · {approval.label}</span> : null}
-        {support ? <span><i className="mr-1.5 inline-block size-1.5 rounded-full bg-live" />Support · {support.label}</span> : null}
-        {nowX != null ? <span>┆ now{nowY != null ? " · ◯ current approval" : ""}</span> : null}
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-mute">
+        {approval ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title={`Approval curve: ${approval.label}`}><i className="inline-block h-0.5 w-3 rounded-full bg-chart-approval" />Approval</span> : null}
+        {support ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title={`Support curve: ${support.label}`}><i className="inline-block h-0.5 w-3 rounded-full bg-live" />Support</span> : null}
+        {nowX != null && nowY != null ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title="Current approval at the elapsed share of the decision period"><i className="inline-block size-2 rounded-full border-2 border-chart-approval" />Now</span> : nowX != null ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title="Elapsed share of the decision period"><i className="inline-block h-2.5 border-l border-dashed border-mute" />Now</span> : null}
       </div>
     </div>
   );
@@ -215,7 +221,7 @@ export function VoteTable({ votes }: { votes: Vote[] }) {
   if (!votes.length) return <p className="text-sm text-mute">No votes found.</p>;
   return (
     <div className="table-scroll overflow-x-auto">
-      <table className="subscan-table w-full min-w-[680px] text-left text-sm">
+      <table className="subscan-table stack-table w-full min-w-[680px] text-left text-sm">
         <thead className="text-xs font-medium text-mute">
           <tr>
             <th scope="col">Voter</th>
@@ -229,17 +235,17 @@ export function VoteTable({ votes }: { votes: Vote[] }) {
         <tbody>
           {votes.map((v) => (
             <tr key={`${v.relayChain ? "relay" : "hub"}-${v.voter}-${v.extrinsicIndex ?? v.at}-${v.side}`} className="group">
-              <td>
+              <td data-primary>
                 <Addr address={v.voter} identity={v.identity} />
               </td>
-              <td className={v.side === "Aye" ? "text-aye" : v.side === "Nay" ? "text-nay" : "text-abs"}>
+              <td data-label="Side" className={v.side === "Aye" ? "text-aye" : v.side === "Nay" ? "text-nay" : "text-abs"}>
                 {v.side}
                 {v.split ? <span className="ml-2 align-middle" title={v.split === "SplitAbstain" ? "Part of a split vote with abstain" : "Part of a split aye/nay vote"}><Badge>{v.split === "SplitAbstain" ? "Split abstain" : "Split"}</Badge></span> : null}
               </td>
-              <td className="num whitespace-nowrap ">{formatBalance(v.amount, token)}</td>
-              <td>{v.conviction}</td>
-              <td className="num whitespace-nowrap">{formatVotePower(v, token)}</td>
-              <td className="min-w-28 text-mute">{v.at ? formatDate(v.at) : "—"}</td>
+              <td data-label="Amount" className="num whitespace-nowrap">{formatBalance(v.amount, token)}</td>
+              <td data-label="Conviction">{v.conviction}</td>
+              <td data-label="Voting power" className="num whitespace-nowrap">{formatVotePower(v, token)}</td>
+              <td data-label="Time" className="min-w-28 text-mute">{v.at ? formatDate(v.at) : "—"}</td>
             </tr>
           ))}
         </tbody>

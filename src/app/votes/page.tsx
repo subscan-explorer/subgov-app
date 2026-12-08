@@ -41,7 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const href = (extra: Record<string, string | number | undefined>) => withChain("/votes/", network, { track: track?.id, side: side === "all" ? undefined : side, ...extra });
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker={chain.name} title="Votes" description="The latest conviction votes across every OpenGov referendum. Times are UTC." />
+      <PageHeader title="Votes" description="The latest conviction votes across every OpenGov referendum. Times are UTC." />
       <div className="flex flex-wrap items-center gap-3">
         <FilterSelect label="Vote" value={side} options={SIDES.map((item) => ({
           value: item.key,
@@ -55,28 +55,43 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       </div>
       {!result.available ? <PendingBackend result={result} issue={98} what="The network-wide vote feed" /> : rows.length === 0 ? <DataNotice kind="empty">No votes match these filters.</DataNotice> : (
         <>
-          <Panel className="divide-y divide-line">
-            {rows.map((row, index) => {
-              const who = addressOf(row.account);
-              const time = row.block_timestamp ?? row.voting_time;
-              const sideLabel = /aye/i.test(row.status ?? "") ? "Aye" : /nay/i.test(row.status ?? "") ? "Nay" : "Abstain";
-              return (
-                <div key={`${row.extrinsic_index ?? index}-${row.referendum_index ?? "unknown"}-${who?.address ?? ""}-${sideLabel}`} className="grid gap-2 px-5 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                  <div className="min-w-0">
-                    {who ? <AccountLink network={network} address={who.address} display={who.display} /> : "—"}
-                    <span className={sideLabel === "Aye" ? "ml-2 text-success-text" : sideLabel === "Nay" ? "ml-2 text-error-text" : "ml-2 text-mute"}>{sideLabel}</span>
-                    <span className="ml-2 text-mute">on</span>
-                    {row.referendum_index != null ? <Link className="ml-1 text-link" href={withChain(`/referenda/${row.referendum_index}/`, network)}>#{row.referendum_index}</Link> : null}
-                    {row.origin ? <span className="ml-2 text-xs text-mute">{formatOriginName(row.origin)}</span> : null}
-                  </div>
-                  <div className="num text-right text-xs text-mute">
-                    <span className="text-sm text-paper">{formatBaseUnits(String(row.amount ?? row.votes ?? "0"), chain.decimals) ?? "—"} {chain.symbol}</span>
-                    {sideLabel !== "Abstain" && row.conviction != null ? ` · ${Number(row.conviction) === 0 ? "0.1" : row.conviction}x` : ""}
-                    {time ? ` · ${formatDate(new Date(time * 1000).toISOString())}` : ""}
-                  </div>
-                </div>
-              );
-            })}
+          <Panel padding="compact">
+            <div className="table-scroll overflow-x-auto">
+              <table className="subscan-table stack-table w-full min-w-[720px] text-left text-sm">
+                <thead className="text-xs font-medium text-mute">
+                  <tr>
+                    <th scope="col">Voter</th>
+                    <th scope="col">Referendum</th>
+                    <th scope="col">Side</th>
+                    <th scope="col">Amount</th>
+                    <th scope="col">Conviction</th>
+                    <th scope="col">Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, index) => {
+                    const who = addressOf(row.account);
+                    const time = row.block_timestamp ?? row.voting_time;
+                    const sideLabel = /aye/i.test(row.status ?? "") ? "Aye" : /nay/i.test(row.status ?? "") ? "Nay" : "Abstain";
+                    return (
+                      <tr key={`${row.extrinsic_index ?? index}-${row.referendum_index ?? "unknown"}-${who?.address ?? ""}-${sideLabel}`} className="group">
+                        <td data-primary className="min-w-0">{who ? <AccountLink network={network} address={who.address} display={who.display} /> : "—"}</td>
+                        <td data-label="Referendum">
+                          <span>
+                            {row.referendum_index != null ? <Link className="num text-link" href={withChain(`/referenda/${row.referendum_index}/`, network)}>#{row.referendum_index}</Link> : "—"}
+                            {row.origin ? <span className="ml-2 text-xs text-mute">{formatOriginName(row.origin)}</span> : null}
+                          </span>
+                        </td>
+                        <td data-label="Side" className={sideLabel === "Aye" ? "text-aye" : sideLabel === "Nay" ? "text-nay" : "text-abs"}>{sideLabel}</td>
+                        <td data-label="Amount" className="num whitespace-nowrap">{formatBaseUnits(String(row.amount ?? row.votes ?? "0"), chain.decimals) ?? "—"} {chain.symbol}</td>
+                        <td data-label="Conviction" className="num">{sideLabel !== "Abstain" && row.conviction != null ? `${Number(row.conviction) === 0 ? "0.1" : row.conviction}x` : "—"}</td>
+                        <td data-label="Time" className="whitespace-nowrap text-mute">{time ? formatDate(new Date(time * 1000).toISOString()) : "—"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </Panel>
           <ListPagination path="/votes/" network={network} page={page} totalPages={Math.max(1, Math.ceil(count / SUBSCAN_PAGE_SIZE))} extra={{ track: track?.id, side: side === "all" ? undefined : side }} />
         </>

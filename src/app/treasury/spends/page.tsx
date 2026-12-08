@@ -34,7 +34,7 @@ export default async function SpendsPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker={`${chain.name} · Treasury`} title="Treasury spends" description={hasRelay ? "OpenGov treasury spends, including multi-asset payouts and Relay chain history." : "OpenGov treasury spends, including multi-asset payouts."} />
+      <PageHeader title="Treasury spends" description={hasRelay ? "OpenGov treasury spends, including multi-asset payouts and Relay chain history." : "OpenGov treasury spends, including multi-asset payouts."} />
       {hasRelay ? <nav aria-label="Spend history source" className="flex flex-wrap gap-2">
         {([["all", "All spends"], ["current", "Asset Hub"], ["relay", "Relay history"]] as const).map(([value, label]) => (
           <Link key={value} href={withChain("/treasury/spends/", network, { source: value })} aria-current={source === value ? "page" : undefined}

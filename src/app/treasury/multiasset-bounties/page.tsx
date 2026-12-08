@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 import { MultiAssetBountyList } from "@/components/treasury-onchain";
 import { PageHeader } from "@/components/ui";
-import { withChain } from "@/lib/chain-query";
-import { governanceChains } from "@/lib/chains";
-import { activeNetwork } from "@/lib/network-server";
 
 export const metadata: Metadata = { title: "Multi-asset bounties" };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ chain?: string }> }) {
-  const network = await activeNetwork((await searchParams).chain);
+export default function Page() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader back={{ href: withChain("/treasury/bounties/", network), label: "Bounties" }} kicker={`${governanceChains[network].name} · Treasury`} title="Multi-asset bounties"
+      <PageHeader title="Multi-asset bounties"
         description="Explore bounties funded in USDT, USDC, or other assets." />
       <MultiAssetBountyList />
     </div>
