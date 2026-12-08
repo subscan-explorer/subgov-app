@@ -13,6 +13,14 @@ type Month = { month: string; total?: number; passed?: number; rejected?: number
 type TrackRate = { origin: string; total?: number; passed?: number; pass_rate?: string };
 
 const pct = (value: number | null) => (value == null ? "—" : `${value.toFixed(1)}%`);
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Quarter-start tick for a `YYYY-MM` month: the year at January, the month abbreviation otherwise. */
+function monthTick(month: string) {
+  const [year, mm] = month.split("-");
+  const index = Number(mm) - 1;
+  if (!year || !Number.isInteger(index) || index < 0 || index > 11 || index % 3 !== 0) return null;
+  return index === 0 ? year : MONTHS[index];
+}
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ chain?: string; axis?: string }> }) {
   const query = await searchParams;
@@ -30,7 +38,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        back={{ href: withChain("/referenda/", network), label: "Referenda" }}
         title="Referendum statistics"
         description={`Pass rate across all OpenGov tracks, by month and by track. Months are UTC and grouped by ${timeAxis === "submitted" ? "submission" : "final outcome"} time.`}
         actions={<ButtonLink variant="ghost" className="subscan-action-link" href={withChain("/referenda/statistics/", network, { axis: timeAxis === "submitted" ? undefined : "submitted" })}>Group by {timeAxis === "submitted" ? "outcome" : "submission"} time</ButtonLink>}
@@ -44,19 +51,31 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         ]} />
       ) : <PendingBackend result={summary} issue={95} what="Referendum pass-rate statistics" />}
       <div className="grid gap-6 xl:grid-cols-2">
-        <Panel padding="content">
+        <Panel padding="content" className="flex flex-col">
           <ModuleHeader title="By month" meta="UTC" />
           {!monthly.available ? <PendingBackend result={monthly} issue={95} what="Monthly statistics" /> : months.length === 0 ? <p className="text-sm text-mute">No decided referenda yet.</p> : (
-            <div className="flex h-48 items-end gap-1" role="img" aria-label="Referenda per month, passed share highlighted">
-              {months.map((m) => (
-                <div key={m.month} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${m.month}: ${m.passed ?? 0} passed of ${m.total ?? 0} (${pct(ratioPercent(m.pass_rate))})`}>
-                  <div className="flex w-full flex-col justify-end overflow-hidden rounded-t" style={{ height: `${((m.total ?? 0) / maxMonth) * 160}px` }}>
-                    <div className="bg-nay/70" style={{ flex: (m.total ?? 0) - (m.passed ?? 0) }} />
-                    <div className="bg-aye" style={{ flex: m.passed ?? 0 }} />
+            <div className="flex min-h-48 flex-1 flex-col" role="img" aria-label="Referenda per month, passed share highlighted">
+              <div className="flex flex-1 items-end gap-1">
+                {months.map((m) => (
+                  <div key={m.month} className="flex h-full min-w-0 flex-1 flex-col justify-end" title={`${m.month}: ${m.passed ?? 0} passed of ${m.total ?? 0} (${pct(ratioPercent(m.pass_rate))})`}>
+                    <div className="flex w-full flex-col justify-end overflow-hidden rounded-t" style={{ height: `${((m.total ?? 0) / maxMonth) * 100}%` }}>
+                      <div className="bg-nay" style={{ flex: (m.total ?? 0) - (m.passed ?? 0) }} />
+                      <div className="bg-aye" style={{ flex: m.passed ?? 0 }} />
+                    </div>
                   </div>
-                  <span className="num text-[10px] text-mute">{m.month.slice(2)}</span>
-                </div>
-              ))}
+                ))}
+              </div>
+              <div className="mt-1.5 flex gap-1" aria-hidden="true">
+                {months.map((m) => (
+                  <span key={m.month} className="relative h-4 min-w-0 flex-1">
+                    {monthTick(m.month) ? <span className="num absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap text-[10px] leading-4 text-mute">{monthTick(m.month)}</span> : null}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-mute">
+                <span className="inline-flex items-center gap-1.5"><i className="inline-block size-2 rounded-sm bg-aye" />Passed</span>
+                <span className="inline-flex items-center gap-1.5"><i className="inline-block size-2 rounded-sm bg-nay" />Rejected / other</span>
+              </div>
             </div>
           )}
         </Panel>

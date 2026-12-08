@@ -23,8 +23,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        back={{ href: withChain("/fellowship/", network), label: "Fellowship" }}
-        kicker={chain.name}
         title="Fellowship tracks"
         description="Compare deposit requirements, voting periods, and decision limits for Fellowship tracks. Select a track to see its referenda."
       />

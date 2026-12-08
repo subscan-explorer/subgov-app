@@ -61,16 +61,16 @@ export function LineSkeleton({ label, className = "" }: { label: string; classNa
 }
 
 /**
- * Page header placeholder. The kicker (chain name) and back link are only
- * known once the page resolves, so they stay as bars; a known title renders as
+ * Page header placeholder. The kicker (record type and ID, detail pages only)
+ * and back link are only known once the page resolves, so they stay as bars; a known title renders as
  * text so the heading does not jump when data arrives.
  */
-export function HeaderSkeleton({ title, description, back = false }: { title?: string; description?: string | null; back?: boolean }) {
+export function HeaderSkeleton({ title, description, back = false, kicker = false }: { title?: string; description?: string | null; back?: boolean; kicker?: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       {back ? <div className={`h-4 w-28 animate-pulse ${bar}`} /> : null}
       <div className="flex flex-col">
-        <div className={`mb-2.5 h-3 w-24 animate-pulse ${bar}`} />
+        {kicker ? <div className={`mb-2.5 h-3 w-24 animate-pulse ${bar}`} /> : null}
         {title ? <h1 className="page-title text-paper">{title}</h1> : <div className={`h-9 w-80 max-w-full animate-pulse ${bar}`} />}
         {description === null ? null : description ? <p className="mt-2 max-w-2xl text-sm leading-6 text-mute">{description}</p> : <div className={`mt-3 h-4 w-96 max-w-full animate-pulse ${bar}`} />}
       </div>
@@ -102,10 +102,10 @@ export function PageSkeleton() {
 }
 
 /** List route: known title, optional stat strip, rows. */
-export function ListPageSkeleton({ title, description, back, stats, rows = 10 }: { title: string; description?: string | null; back?: boolean; stats?: number; rows?: number }) {
+export function ListPageSkeleton({ title, description, back, kicker, stats, rows = 10 }: { title: string; description?: string | null; back?: boolean; kicker?: boolean; stats?: number; rows?: number }) {
   return (
     <div className="flex flex-col gap-6" aria-busy="true">
-      <HeaderSkeleton title={title} description={description} back={back} />
+      <HeaderSkeleton title={title} description={description} back={back} kicker={kicker} />
       {stats ? <StatSkeleton cells={stats} /> : null}
       <ListSkeleton rows={rows} />
     </div>
@@ -113,10 +113,10 @@ export function ListPageSkeleton({ title, description, back, stats, rows = 10 }:
 }
 
 /** Detail route: back link, title, stat strip and the main + details columns. */
-export function DetailSkeleton({ stats = 3 }: { stats?: number }) {
+export function DetailSkeleton({ stats = 3, kicker = true }: { stats?: number; kicker?: boolean }) {
   return (
     <div className="flex flex-col gap-6" aria-busy="true">
-      <HeaderSkeleton back />
+      <HeaderSkeleton back kicker={kicker} />
       {stats ? <StatSkeleton cells={stats} /> : null}
       <div className="detail-layout animate-pulse" role="status" aria-label="Loading details">
         <div className="detail-side">

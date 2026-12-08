@@ -59,7 +59,7 @@ export default async function Page({
   const subscanUrl = (chains.find((item) => item.id === network) ?? chains[0]).subscanUrl;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker={`${chain} · account`} title={identity ?? shortAddr(decoded, 8)} />
+      <PageHeader kicker="Account" title={identity ?? shortAddr(decoded, 8)} />
       <div className="-mt-3 flex min-w-0 items-center gap-1.5">
         <span className="num truncate text-sm text-mute" title={decoded}>{shortAddr(decoded, 10)}</span>
         <CopyButton value={decoded} />

@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker="Treasury" title="Bounties" />
+      <PageHeader title="Bounties" />
       <div role="group" aria-label="Filter by status" className="filter-row">
         {FILTERS.map((f) => (
           <ButtonLink

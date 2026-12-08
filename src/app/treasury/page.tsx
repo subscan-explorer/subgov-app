@@ -10,6 +10,7 @@ import { liveReferendumDeadlines, liveReferenda, liveTracks } from "@/lib/subsca
 import { treasuryLive } from "@/lib/subscan-treasury";
 import { TreasuryOnChain } from "@/components/treasury-onchain";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = { title: "Treasury" };
 
@@ -32,17 +33,21 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        kicker={chain.name}
         title="Treasury"
         description="Follow treasury spending, payouts, and funded bounties."
       />
       <TreasuryOnChain />
-      <nav aria-label="More treasury records" className="flex flex-wrap gap-2 text-sm">
+      <nav aria-labelledby="treasury-more" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <span id="treasury-more" className="text-xs font-medium text-mute">More records</span>
         {([["/treasury/child-bounties/", "Child bounties"], ["/treasury/multiasset-bounties/", "Multi-asset bounties"], ["/treasury/proposals/", "Legacy proposals"], ["/treasury/tips/", "Tips"], ["/treasury/burns/", "Burns"], ["/calendar/", "Calendar"]] as const).map(([href, label]) => (
-          <Link key={href} href={withChain(href, network)} className="rounded-full bg-panel px-4 py-2 text-mute hover:text-paper">{label}</Link>
+          <Link key={href} href={withChain(href, network)} className="group inline-flex min-h-8 items-center gap-1 text-paper underline decoration-line-2/40 underline-offset-4 hover:decoration-current focus-visible:decoration-current">
+            {label}
+            <ArrowRight size={14} aria-hidden="true" className="shrink-0 text-mute transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-0.5" />
+          </Link>
         ))}
       </nav>
       <StatStrip
+        wrapOnPhone
         items={[
           { label: "Spends on record", value: spendsPage?.count ?? "—" },
           { label: "Active bounties", value: bountiesPage?.count ?? "—" },

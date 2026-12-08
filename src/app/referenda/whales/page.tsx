@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const rows = result.available ? listOf<Whale>(result.data) : [];
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader back={{ href: withChain("/referenda/", network), label: "Referenda" }} kicker={chain.name} title="Whale votes"
+      <PageHeader title="Whale votes"
         description={status === "active" ? "Accounts with the most voting power on referenda that are still open." : "Accounts with the most voting power across past referenda."} />
       <ChoiceGroup aria-label="Whale scope">
         {(["active", "history"] as const).map((value) => (
@@ -39,33 +39,49 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         ))}
       </ChoiceGroup>
       {!result.available ? <PendingBackend result={result} issue={96} what="Whale voting data" /> : rows.length === 0 ? <DataNotice kind="empty">No whale votes on record.</DataNotice> : (
-        <Panel className="divide-y divide-line">
-          {rows.map((row, index) => {
-            const who = addressOf(row.account);
-            return (
-              <div key={who?.address ?? index} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
-                <div className="min-w-0">
-                  <span className="num mr-2 text-mute">{index + 1}</span>
-                  {who ? <AccountLink network={network} address={who.address} display={who.display} /> : "—"}
-                  <div className="mt-1 flex flex-wrap gap-2 text-xs text-mute">
-                    {(row.latest ?? []).slice(0, 5).map((vote) => {
-                      const side = /^ayes?$/i.test(vote.status ?? "") ? "Aye" : /^nays?$/i.test(vote.status ?? "") ? "Nay" : /^abstains?$/i.test(vote.status ?? "") ? "Abstain" : vote.status;
-                      const Icon = side === "Aye" ? ThumbsUp : side === "Nay" ? ThumbsDown : side === "Abstain" ? Minus : CircleHelp;
-                      const voteLabel = side || "Unknown vote";
-                      return <Link key={vote.referendum_index} className="inline-flex items-center gap-1.5 text-link" href={withChain(`/referenda/${vote.referendum_index}/`, network)} title={`${voteLabel} on #${vote.referendum_index}`} aria-label={`${voteLabel} on referendum ${vote.referendum_index}`}>
-                        <Icon size={14} aria-hidden="true" className={side === "Aye" ? "text-success-text" : side === "Nay" ? "text-error-text" : "text-mute"} />
-                        <span>#{vote.referendum_index}</span>
-                      </Link>;
-                    })}
-                  </div>
-                </div>
-                <div className="num text-right">
-                  <div className="text-paper">{amount(row.votes)}</div>
-                  <div className="text-xs text-mute">capital {amount(row.capital)}{row.referenda_count != null ? ` · ${row.referenda_count} referenda` : ""}</div>
-                </div>
-              </div>
-            );
-          })}
+        <Panel padding="compact">
+          <div className="table-scroll overflow-x-auto">
+            <table className="subscan-table stack-table w-full min-w-[760px] text-left text-sm">
+              <thead className="text-xs font-medium text-mute">
+                <tr>
+                  <th scope="col" className="w-10">#</th>
+                  <th scope="col">Account</th>
+                  <th scope="col">Voting power</th>
+                  <th scope="col">Capital</th>
+                  <th scope="col">Referenda</th>
+                  <th scope="col">Recent votes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, index) => {
+                  const who = addressOf(row.account);
+                  return (
+                    <tr key={who?.address ?? index} className="group">
+                      <td data-label="Rank" className="num text-mute">{index + 1}</td>
+                      <td data-primary className="min-w-0">{who ? <AccountLink network={network} address={who.address} display={who.display} /> : "—"}</td>
+                      <td data-label="Voting power" className="num whitespace-nowrap">{amount(row.votes)}</td>
+                      <td data-label="Capital" className="num whitespace-nowrap text-mute">{amount(row.capital)}</td>
+                      <td data-label="Referenda" className="num">{row.referenda_count != null ? row.referenda_count.toLocaleString() : "—"}</td>
+                      <td data-label="Recent votes">
+                        <div className="inline-flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs sm:justify-start">
+                          {(row.latest ?? []).slice(0, 5).map((vote) => {
+                            const side = /^ayes?$/i.test(vote.status ?? "") ? "Aye" : /^nays?$/i.test(vote.status ?? "") ? "Nay" : /^abstains?$/i.test(vote.status ?? "") ? "Abstain" : vote.status;
+                            const Icon = side === "Aye" ? ThumbsUp : side === "Nay" ? ThumbsDown : side === "Abstain" ? Minus : CircleHelp;
+                            const voteLabel = side || "Unknown vote";
+                            return <Link key={vote.referendum_index} className="inline-flex items-center gap-1.5 text-link" href={withChain(`/referenda/${vote.referendum_index}/`, network)} title={`${voteLabel} on #${vote.referendum_index}`} aria-label={`${voteLabel} on referendum ${vote.referendum_index}`}>
+                              <Icon size={14} aria-hidden="true" className={side === "Aye" ? "text-success-text" : side === "Nay" ? "text-error-text" : "text-mute"} />
+                              <span className="num">#{vote.referendum_index}</span>
+                            </Link>;
+                          })}
+                          {(row.latest ?? []).length === 0 ? <span className="text-mute">—</span> : null}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </Panel>
       )}
     </div>
