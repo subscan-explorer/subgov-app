@@ -55,7 +55,7 @@ export async function TreasuryLegacyList({ kind, network, page }: { kind: Kind; 
   const path = `/treasury/${kind}/`;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader back={{ href: withChain("/treasury/", network), label: "Treasury" }} kicker={`${sourceName} · Treasury`} title={config.title} description={config.description} />
+      <PageHeader back={{ href: withChain("/treasury/", network), label: "Treasury" }} title={config.title} description={config.description} />
       {!result.available ? (
         kind === "burns" ? <PendingBackend result={result} issue={config.issue} what="Treasury burn history" /> : <DataNotice kind="error">{config.title} could not be loaded right now.</DataNotice>
       ) : rows.length === 0 ? <DataNotice kind="empty" title={`No ${kind}`}>No {config.title.toLowerCase()} found for {sourceName}.</DataNotice> : (

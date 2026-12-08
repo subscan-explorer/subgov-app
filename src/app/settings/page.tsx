@@ -9,7 +9,7 @@ export default function Page() {
   const [saved, setSaved] = useState(false);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker="Account" title="Settings" />
+      <PageHeader title="Settings" />
       <Panel padding="spacious" className="max-w-xl">
         <ModuleHeader title="Profile preferences" meta="Preview only — nothing is stored" />
         <p className="mb-6 text-sm leading-6 text-mute">{account ? "These settings are a preview. Changes are not saved." : "Connect a wallet from the top bar to preview these preferences."}</p>

@@ -33,7 +33,6 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        kicker={chain.name}
         title="Treasury"
         description="Follow treasury spending, payouts, and funded bounties."
       />

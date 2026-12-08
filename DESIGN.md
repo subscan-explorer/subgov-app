@@ -51,6 +51,9 @@ Preserve governance values, precision, links, network query parameters, input va
 ## Layout and motion owners (design-audit pass)
 
 - `PageHeader`: optional `back` link (always top-left, above the kicker), kicker above the title, then description and actions.
+  - Back links: sidebar destinations (everything in `src/lib/nav.ts`, including Tracks, Statistics, Whales, Child bounties, Multi-asset, Fellowship referenda/tracks) never show one; the sidebar and breadcrumb already place them. Every page reached only from another page — record details, drill-downs such as Delegation statistics, legacy treasury lists, Received delegations — shows one pointing at its parent list. Pages with no parent list (a public account profile) have none.
+  - Kickers: only on record pages, naming the record type and identifier (`Referendum #1975`, `Track #3`, `Bounty #12`, `Child bounty #3 · Bounty #12`, `Fellowship referendum #88`, `Delegate`, `Account`). Never the chain or section name, which the breadcrumb shows; list, section, settings and error pages have no kicker. Loading skeletons show a kicker bar only where the page will have one.
+- Record tables (`subscan-table stack-table`): headed columns from 640px, inside a `compact` Panel with `table-scroll`; below 640px each row stacks as a card led by its `data-primary` cell with `data-label` captions for the rest. Used by the referendum Votes tab, the global Votes feed and Whales.
 - `SectionHeader`: page-level section title with optional count/meta and a trailing `ArrowLink`.
 - `RecordRow`: the single anatomy for record lists (referenda, spends, bounties, Fellowship referenda) — identifier · status badges · title · supporting line · one primary value. Rows sit directly in a flush `Panel` with `divide-y` so hover reaches the panel edge.
 - `StatStrip`: several figures in one module; remains a single compact row on phones.
