@@ -30,11 +30,12 @@ jobs:
       - run: node --version
       - run: corepack enable
       - run: pnpm --version
+      - name: Audit locked dependencies
+        run: pnpm audit
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm audit
       - run: pnpm build
 
   image:
