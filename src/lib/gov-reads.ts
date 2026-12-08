@@ -1,4 +1,5 @@
 import "server-only";
+import { readableTitle } from "@/lib/format";
 import { settledMap, rethrowProtection } from "@/lib/abuse/core";
 
 import type { DepositKind } from "@/lib/account-voting";
@@ -229,7 +230,7 @@ export async function governanceSearch(chain: ChainId, key: string): Promise<{ h
       hits: [
         ...(data.referendum ?? []).map((row): SearchHit => ({ group: "Referenda", href: `/referenda/${row.referendum_index}/`, title: `#${row.referendum_index} ${String(row.title ?? "")}`.trim(), detail: [row.status, row.origin].filter(Boolean).join(" · ") })),
         ...(data.treasury_spend ?? []).map((row): SearchHit => ({ group: "Treasury spends", href: `/treasury/spends/${row.index}/`, title: `#${row.index} ${String(row.title ?? "")}`.trim(), detail: row.status ? String(row.status) : undefined })),
-        ...(data.bounty ?? []).map((row): SearchHit => ({ group: "Bounties", href: `/treasury/bounties/${row.index}/`, title: `#${row.index} ${String(row.title ?? "")}`.trim() })),
+        ...(data.bounty ?? []).map((row): SearchHit => ({ group: "Bounties", href: `/treasury/bounties/${row.index}/`, title: `#${row.index} ${readableTitle([row.title == null ? null : String(row.title)], "Bounty")}` })),
         ...(data.account ?? []).flatMap((row): SearchHit[] => { const who = addressOf(row.address ?? row); return who ? [{ group: "Accounts", href: `/user/${encodeURIComponent(who.address)}/`, title: String(row.display ?? who.display ?? who.address), detail: who.address }] : []; }),
       ],
     };

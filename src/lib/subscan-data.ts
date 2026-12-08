@@ -3,7 +3,7 @@ import { planckToToken } from "@/lib/format";
 import { referendumStatus } from "@/lib/referendum-status";
 import { readSubscanPage, referendaListQuery } from "@/lib/subscan-page";
 import { isLiveReferendum, referendumDeadline } from "@/lib/referendum-deadline";
-import { formatOriginName, mapGovernanceTracks } from "@/lib/referendum-tracks";
+import { formatOriginName, mapGovernanceTracks, withTrackActivity } from "@/lib/referendum-tracks";
 import { tokenForNetwork } from "@/lib/tokens";
 import { activeNetwork } from "@/lib/network-server";
 import { subscan, subscanApi, SUBSCAN_PAGE_SIZE, type SubscanNetwork } from "@/lib/pubfi";
@@ -313,6 +313,30 @@ export async function liveTracks(network?: SubscanNetwork): Promise<Track[]> {
   const response = (await subscanApi.tracks(net)) as Wrap<unknown>;
   if (response.code !== 0) throw new Error(response.message);
   return mapGovernanceTracks(response.data);
+}
+
+/** Every active referendum (all pages, capped) or null when any page fails or the cap is exceeded. */
+async function allActiveReferenda(network: SubscanNetwork, maxPages = 10): Promise<Referendum[] | null> {
+  try {
+    const first = await liveReferenda(network, { status: "active", row: SUBSCAN_PAGE_SIZE });
+    const pages = Math.ceil(first.count / SUBSCAN_PAGE_SIZE);
+    if (pages > maxPages) return null;
+    const rest = await Promise.all(Array.from({ length: Math.max(pages - 1, 0) }, (_, index) =>
+      liveReferenda(network, { status: "active", row: SUBSCAN_PAGE_SIZE, page: index + 1 })));
+    return [first, ...rest].flatMap((page) => page.rows);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Tracks with `activeCount` filled in. Subscan's tracks payload has no per-track active total, so it is
+ * counted from the active referenda list; use this only where the activity is shown.
+ */
+export async function liveTracksWithActivity(network?: SubscanNetwork): Promise<Track[]> {
+  const net = network ?? (await activeNetwork());
+  const [tracks, active] = await Promise.all([liveTracks(net), allActiveReferenda(net)]);
+  return withTrackActivity(tracks, active);
 }
 
 /**

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DataNotice } from "@/components/data-notice";
 import { ApprovalCard, LatestCard, OpenCard, OverviewHeader, StatusCard, TreasuryCard, type StatusCounts } from "@/components/overview";
 import { activeNetwork } from "@/lib/network-server";
-import { liveReferenda, liveTracks } from "@/lib/subscan-data";
+import { liveReferenda, liveTracksWithActivity } from "@/lib/subscan-data";
 import { MyTodo } from "@/components/overview-extras";
 import { ArrowLink, ModuleHeader, Panel } from "@/components/ui";
 import { withChain } from "@/lib/chain-query";
@@ -31,7 +31,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     countFor(network, "confirming"),
     countFor(network, "executed"),
     treasuryLive.spendsPage(network, { page: 0, row: 10 }).catch(() => null),
-    liveTracks(network).catch(() => []),
+    liveTracksWithActivity(network).catch(() => []),
     liveReferenda(network, { status: "active", row: 20 }).catch(() => null),
   ]);
   const countsAvailable = tracks.length > 0 && tracks.every((track) => track.activeCount != null);
@@ -54,21 +54,24 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       ) : (
         <DataNotice kind="error" title="Data unavailable">Unable to load referenda from Subscan right now.</DataNotice>
       )}
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      {/* Per-track activity comes from the active referenda list; when it cannot be read the card is left out. */}
+      <div className={countsAvailable ? "mt-6 grid gap-6 xl:grid-cols-2" : "mt-6"}>
         <MyTodo />
-        <Panel padding="content">
-          <ModuleHeader title="In flight by track" meta={<ArrowLink size="sm" href={withChain("/referenda/tracks/", network)}>All tracks</ArrowLink>} />
-          {!countsAvailable ? <div className="flex flex-col items-start gap-3"><p className="text-sm text-mute">Per-track activity is not available yet.</p><ArrowLink href={withChain("/referenda/", network, { status: "active" })}>View active referenda</ArrowLink></div> : inFlight.length === 0 ? <p className="text-sm text-mute">No referenda are in flight.</p> : (
-            <ul className="divide-y divide-line text-sm">
-              {inFlight.map((track) => (
-                <li key={track.id} className="flex justify-between gap-3 py-2">
-                  <Link className="text-link" href={withChain(`/referenda/tracks/${track.id}/`, network)}>{track.displayName}</Link>
-                  <span className="num text-mute">{track.activeCount}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
+        {countsAvailable && (
+          <Panel padding="content">
+            <ModuleHeader title="In flight by track" meta={<ArrowLink size="sm" href={withChain("/referenda/tracks/", network)}>All tracks</ArrowLink>} />
+            {inFlight.length === 0 ? <p className="text-sm text-mute">No referenda are in flight.</p> : (
+              <ul className="divide-y divide-line text-sm">
+                {inFlight.map((track) => (
+                  <li key={track.id} className="flex justify-between gap-3 py-2">
+                    <Link className="text-link" href={withChain(`/referenda/tracks/${track.id}/`, network)}>{track.displayName}</Link>
+                    <span className="num text-mute">{track.activeCount}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        )}
       </div>
     </div>
   );

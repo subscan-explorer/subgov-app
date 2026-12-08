@@ -5,6 +5,8 @@ import { ArrowLink, ModuleHeader, Panel, StatusBadge } from "@/components/ui";
 import { useChain, useChainHref } from "@/hooks/use-chain-href";
 import { cleanDescription, spendAction, spendStatusLabel } from "@/lib/asset-kind";
 import { formatBaseUnits } from "@/lib/format";
+import { FigureSkeleton } from "@/components/loading-skeleton";
+import { withinChainTimeout } from "@/lib/chain-api";
 import { buildSpendAction, readMultiAssetBounties, readMultiAssetChildren, readSpend, readTreasuryOverview, type MultiAssetBounty, type MultiAssetChild, type OnChainSpend, type TreasuryOverview } from "@/lib/treasury-chain";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
@@ -17,7 +19,7 @@ function useChainRead<T>(read: () => Promise<T>, deps: unknown[]) {
   useEffect(() => {
     let cancelled = false;
     setState({ scope, data: null, error: null, loading: true });
-    read().then((data) => { if (!cancelled) setState({ scope, data, error: null, loading: false }); })
+    withinChainTimeout(read()).then((data) => { if (!cancelled) setState({ scope, data, error: null, loading: false }); })
       .catch((cause) => { if (!cancelled) setState({ scope, data: null, error: cause instanceof Error ? cause.message : "Could not read the chain", loading: false }); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -37,7 +39,7 @@ export function TreasuryOnChain() {
   return (
     <Panel padding="content">
       <ModuleHeader title="Treasury account" meta={data ? <ArrowLink href={`${chain.subscanUrl}/account/${data.account}`} external size="sm">Subscan</ArrowLink> : undefined} />
-      {error ? <p className="text-sm text-mute">Could not read the treasury from {chain.name}: {error}</p> : !data ? <p className="text-sm text-mute" role="status">Reading the treasury from {chain.name}…</p> : (
+      {error ? <p className="text-sm text-mute">Could not read the treasury from {chain.name}: {error}</p> : !data ? <FigureSkeleton cells={5} label={`Reading the treasury from ${chain.name}`} /> : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {data.balances.map((balance) => (
             <div key={balance.symbol}>

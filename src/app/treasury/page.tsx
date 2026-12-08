@@ -20,7 +20,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
 
   const [spendsPage, bountiesPage, treasuryReferenda, tracks] = await Promise.all([
     treasuryLive.spendsPage(network, { page: 0, row: 10 }).catch(() => null),
-    treasuryLive.bountiesPage(network, { page: 0, row: 10 }).catch(() => null),
+    treasuryLive.bountiesPage(network, { page: 0, row: 10, status: "active" }).catch(() => null),
     liveReferenda(network, { status: "deciding", row: 5 }).catch(() => null),
     liveTracks(network).catch(() => []),
   ]);
@@ -50,7 +50,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
         wrapOnPhone
         items={[
           { label: "Spends on record", value: spendsPage?.count ?? "—" },
-          { label: "Bounties on record", value: bountiesPage?.count ?? "—" },
+          { label: "Active bounties", value: bountiesPage?.count ?? "—" },
           { label: "Treasury calls in latest deciding referenda", value: treasuryReferenda ? treasuryCalls.length : "—", hint: "Among the 5 most recent deciding referenda" },
         ]}
       />
@@ -80,7 +80,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
           )}
         </section>
         <section className="min-w-0">
-          <SectionHeader title="Recent bounties" action={{ href: withChain("/treasury/bounties/", network), label: "All bounties" }} />
+          <SectionHeader title="Active bounties" action={{ href: withChain("/treasury/bounties/", network), label: "All bounties" }} />
           {bountiesPage === null ? (
             <DataNotice kind="error">Bounties could not be loaded right now.</DataNotice>
           ) : bounties.length ? (
@@ -88,7 +88,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
               {bounties.slice(0, 5).map((b, i) => <BountyRow key={b.proposal_id ?? b.id ?? b.bounty_id ?? i} row={b} index={i} network={network} />)}
             </Panel>
           ) : (
-            <DataNotice kind="empty" title="No bounties">No bounties found for {chain.name}.</DataNotice>
+            <DataNotice kind="empty" title="No active bounties">No bounties are active on {chain.name}.</DataNotice>
           )}
         </section>
       </div>

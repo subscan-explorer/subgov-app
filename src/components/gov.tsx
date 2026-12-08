@@ -4,6 +4,7 @@ import { useSubmissionLock, useWalletScope } from "@/hooks/use-submission-lock";
 
 import { ProxyNote } from "@/components/wallet-extras";
 import { Modal } from "@/components/modal";
+import { LineSkeleton } from "@/components/loading-skeleton";
 import { useApp } from "@/components/app-state";
 import { SubscanLink } from "@/components/subscan-link";
 import { CopyButton } from "@/components/copy-button";
@@ -53,6 +54,7 @@ export function Tally({
   compact,
   approvalOnly,
   approvalThreshold,
+  thresholdPending,
 }: {
   aye: string | null;
   nay: string | null;
@@ -65,6 +67,8 @@ export function Tally({
   approvalOnly?: boolean;
   /** Minimum approval (0–100) at this point of the decision period. */
   approvalThreshold?: number | null;
+  /** The threshold is still being read from the chain: reserve its line. */
+  thresholdPending?: boolean;
 }) {
   const chain = useChain();
   if (approvalOnly) {
@@ -86,7 +90,7 @@ export function Tally({
           <span className={approval >= approvalThreshold ? "text-aye" : "text-nay"}>{approval >= approvalThreshold ? "Above" : "Below"} the approval threshold</span>
           {" "}· needs {pctOrDash(approvalThreshold)} now
         </p>
-      ) : null}
+      ) : thresholdPending ? <LineSkeleton label="Reading current decision thresholds" /> : null}
       {hasBar ? (
         <div className="relative">
           <div className="flex h-2 overflow-hidden rounded-full bg-ink">

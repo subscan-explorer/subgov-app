@@ -2,9 +2,9 @@ import { Panel } from "@/components/ui";
 
 const bar = "rounded-full bg-panel-2";
 
-export function ListSkeleton({ rows = 8 }: { rows?: number }) {
+export function ListSkeleton({ rows = 8, label = "Loading records" }: { rows?: number; label?: string }) {
   return (
-    <Panel role="status" aria-label="Loading records" className="animate-pulse divide-y divide-line">
+    <Panel role="status" aria-label={label} className="animate-pulse divide-y divide-line">
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="record-row">
           <span className={`record-row-id h-5 w-12 ${bar}`} />
@@ -18,6 +18,46 @@ export function ListSkeleton({ rows = 8 }: { rows?: number }) {
       ))}
     </Panel>
   );
+}
+
+/*
+ * In-card placeholders for blocks that load client-side (chain reads). Each mirrors the loaded layout so the
+ * card keeps its size, and carries the reading message for assistive technology. The caller is responsible for
+ * turning it into data, an error or an empty state; chain reads are bounded by `withinChainTimeout`.
+ */
+
+/** Label-over-figure cells, as in the Treasury account card. */
+export function FigureSkeleton({ label, cells = 4 }: { label: string; cells?: number }) {
+  return (
+    <div role="status" aria-label={label} className="grid animate-pulse gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      {Array.from({ length: cells }).map((_, i) => (
+        <div key={i}>
+          <div className={`h-3 w-20 ${bar}`} />
+          <div className={`mt-2.5 h-6 w-28 max-w-full ${bar}`} />
+          <div className={`mt-2.5 h-3 w-24 max-w-full ${bar}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A `MetaList` of label/value rows. */
+export function MetaSkeleton({ label, rows = 4 }: { label: string; rows?: number }) {
+  return (
+    <div role="status" aria-label={label} className="meta-list animate-pulse">
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="meta-item">
+          <div className={`h-3 w-20 ${bar}`} />
+          <div className={`mt-2 h-4 ${i % 2 ? "w-1/2" : "w-3/4"} ${bar}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One line of 12px supporting text (20px line box). */
+export function LineSkeleton({ label, className = "" }: { label: string; className?: string }) {
+  return <div role="status" aria-label={label} className={`flex h-5 items-center ${className}`}><div className={`h-3 w-56 max-w-full animate-pulse ${bar}`} /></div>;
 }
 
 /**

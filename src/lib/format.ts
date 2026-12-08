@@ -143,3 +143,15 @@ export function formatBlockPeriod(value: unknown, secondsPerBlock: number | null
   if (minutes >= 60) return `${+(minutes / 60).toFixed(1)}h`;
   return `${Math.round(minutes)}m`;
 }
+
+/**
+ * The first candidate that reads as a title: it must contain a letter or digit in any script. Spam records
+ * such as rejected bounties titled `><>` fall through to the next candidate or the fallback.
+ */
+export function readableTitle(candidates: (string | null | undefined)[], fallback: string) {
+  for (const candidate of candidates) {
+    const value = candidate?.trim();
+    if (value && /[\p{L}\p{N}]/u.test(value)) return value;
+  }
+  return fallback;
+}

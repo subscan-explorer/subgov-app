@@ -7,7 +7,7 @@ import { governanceChains } from "@/lib/chains";
 import { formatBlockPeriod, formatPlanck } from "@/lib/format";
 import { activeNetwork } from "@/lib/network-server";
 import { liveGovernanceBlockSeconds } from "@/lib/governance-clock-server";
-import { liveTracks } from "@/lib/subscan-data";
+import { liveTracksWithActivity } from "@/lib/subscan-data";
 
 export const metadata: Metadata = { title: "OpenGov tracks" };
 
@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const network = await activeNetwork((await searchParams).chain);
   const chain = governanceChains[network];
   const [tracks, secondsPerBlock] = await Promise.all([
-    liveTracks(network).catch(() => null),
+    liveTracksWithActivity(network).catch(() => null),
     liveGovernanceBlockSeconds(network),
   ]);
   return (
@@ -37,7 +37,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
                 </dl>
               </div>
               <div className="text-sm sm:text-right">
-                <div>{track.activeCount == null ? "Activity unavailable" : `${track.activeCount.toLocaleString()} active`} · max {track.maxDeciding || "—"} deciding</div>
+                <div>{[
+                  track.activeCount == null ? null : `${track.activeCount.toLocaleString()} active`,
+                  track.decidingCount == null ? `max ${track.maxDeciding || "—"} deciding` : `${track.decidingCount.toLocaleString()} of ${track.maxDeciding || "—"} deciding`,
+                ].filter(Boolean).join(" · ")}</div>
                 <div className="mt-1 text-xs text-mute">Deposit {formatPlanck(track.decisionDeposit, chain.decimals, chain.symbol)}</div>
               </div>
             </Link>
