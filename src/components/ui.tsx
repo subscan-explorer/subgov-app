@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { excerptTitle, formatStatusLabel, statusTone } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Fragment } from "react";
 import type { ButtonHTMLAttributes, ComponentProps, HTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 
 type ButtonVariant = "brass" | "ghost" | "aye" | "nay" | "line" | "selected";
@@ -311,13 +312,13 @@ export function SectionHeader({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id={id} className="section-title text-paper">{title}</h2>
+    <div className="mb-3 flex items-center justify-between gap-3 sm:gap-4">
+      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id={id} className="section-title min-w-0 text-paper">{title}</h2>
         {meta ? <span className="text-sm text-mute">{meta}</span> : null}
       </div>
       {action ? (
-        <Link href={action.href} className="section-action">
+        <Link href={action.href} className="section-action shrink-0 whitespace-nowrap">
           {action.label}
           <ArrowRight size={14} aria-hidden="true" />
         </Link>
@@ -385,6 +386,12 @@ export function MetaList({ children }: { children: React.ReactNode }) {
   return <dl className="meta-list">{children}</dl>;
 }
 
+/** A pallet call name (`Pallet.call_name`) that wraps after `.` and `_` instead of mid-word. */
+export function CallName({ value }: { value: string }) {
+  const parts = value.split(/(?<=[._])/);
+  return <span className="[overflow-wrap:break-word]">{parts.map((part, i) => <Fragment key={i}>{part}{i < parts.length - 1 ? <wbr /> : null}</Fragment>)}</span>;
+}
+
 export function MetaItem({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="meta-item">
@@ -435,9 +442,9 @@ export function Stat({
 }
 
 /** Several figures in one module; stays a single compact row on phones. */
-export function StatStrip({ items }: { items: { label: string; value: React.ReactNode; hint?: React.ReactNode }[] }) {
+export function StatStrip({ items, wrapOnPhone = false }: { items: { label: string; value: React.ReactNode; hint?: React.ReactNode }[]; /** Three figures with long labels: 2 + 1 on phones instead of one cramped row. */ wrapOnPhone?: boolean }) {
   return (
-    <Panel className="stat-strip" data-cols={items.length} style={{ "--stat-cols": items.length } as React.CSSProperties}>
+    <Panel className="stat-strip" data-cols={items.length} data-wrap={wrapOnPhone && items.length === 3 ? "" : undefined} style={{ "--stat-cols": items.length } as React.CSSProperties}>
       {items.map((item) => (
         <div key={item.label} className="stat-cell">
           <div className="text-xs text-mute sm:text-sm">{item.label}</div>

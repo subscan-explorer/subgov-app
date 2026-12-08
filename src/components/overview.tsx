@@ -36,6 +36,13 @@ function CardLink({ href, label }: { href: string; label: string }) {
   );
 }
 
+/** Whole-percent share; non-zero shares under 1% read "<1%" rather than "0%". */
+function sharePercent(n: number, total: number) {
+  if (!total || n <= 0) return "0%";
+  const value = (n * 100) / total;
+  return value < 1 ? "<1%" : `${Math.round(value)}%`;
+}
+
 function splitNumber(n: number, digits = 1) {
   const [int, frac] = n.toFixed(digits).split(".");
   return { int, frac: frac ? `.${frac}` : "" };
@@ -148,13 +155,13 @@ export function TreasuryCard({ spends, count, network }: { spends: TreasuryRow[]
   const shown = spends?.length ?? 0;
   return (
     <section className="ov-card ov-treasury" aria-labelledby="ov-treasury-title">
-      <div className="ov-card-head"><h2 id="ov-treasury-title">Recent treasury approvals</h2><CardLink href={withChain("/treasury/spends/", network)} label="All treasury spends" /></div>
+      <div className="ov-card-head"><h2 id="ov-treasury-title">Treasury approvals</h2><CardLink href={withChain("/treasury/spends/", network)} label="All treasury spends" /></div>
       {head && primary ? (
         <>
           <Figure value={head.value} tail={`${head.unit} ${primary[0]}`} />
           <div className="ov-label mt-1.5">
-            Amounts in the latest {shown} records{count != null && count > shown ? ` of ${count.toLocaleString()}` : ""}
-            {others.map(([symbol, asset]) => ` · plus ${compact(asset.total).value}${compact(asset.total).unit} ${symbol}`).join("")}
+            Latest {shown}{count != null && count > shown ? ` of ${count.toLocaleString()}` : ""} approvals
+            {others.length ? ` · also ${others.map(([symbol, asset]) => `${compact(asset.total).value}${compact(asset.total).unit} ${symbol}`).join(", ")}` : ""}
           </div>
           <p className="ov-label mt-2">Approved amounts, not confirmed payouts or treasury balance.</p>
           <div className="ov-stack" aria-hidden="true">
@@ -219,7 +226,7 @@ export function StatusCard({ counts, network }: { counts: StatusCounts | null; n
           <Link key={s.key} href={s.href}>
             <i className={`ov-dot ${s.dot}`} />
             <span>{s.label}</span>
-            <span className="ov-share num">{counts.total ? Math.round((s.n * 100) / counts.total) : 0}%</span>
+            <span className="ov-share num">{sharePercent(s.n, counts.total)}</span>
             <b className="num">{s.n.toLocaleString()}</b>
           </Link>
         ))}
