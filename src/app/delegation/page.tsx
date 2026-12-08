@@ -54,7 +54,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   return (
     <div className="flex flex-col gap-7">
       <PageHeader
-        kicker={`${chain} · OpenGov`}
         title="Delegation"
         description="Explore delegates and their voting activity. Choose who votes on your behalf for each OpenGov track."
       />

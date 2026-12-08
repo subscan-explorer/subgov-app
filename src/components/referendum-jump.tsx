@@ -19,7 +19,7 @@ export function ReferendumJump() {
     startTransition(() => router.push(chainHref(`/referenda/${Number(id)}/`)));
   }} aria-describedby={error ? "overview-referendum-jump-error" : undefined}>
     <label htmlFor="overview-referendum-jump" className="sr-only">Go to referendum number</label>
-    <Input id="overview-referendum-jump" inputMode="numeric" placeholder="Go to #" value={value} aria-invalid={error || undefined} onChange={(event) => { setValue(event.target.value); setError(false); }} className="!h-9 !w-28 !rounded-full !text-[13px]" />
+    <Input id="overview-referendum-jump" inputMode="numeric" placeholder="Go to #" value={value} aria-invalid={error || undefined} onChange={(event) => { setValue(event.target.value); setError(false); }} className="!h-11 !w-28 !rounded-full sm:!h-9 sm:!text-[13px]" />
     <Button type="submit" size="sm" variant="line" disabled={pending}>Open</Button>
     {error ? <span id="overview-referendum-jump-error" className="sr-only">Enter a referendum number</span> : null}
   </form>;

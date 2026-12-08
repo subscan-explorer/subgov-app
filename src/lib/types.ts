@@ -25,6 +25,8 @@ export type Track = {
   displayName: string;
   description: string;
   maxDeciding: number;
+  /** Referenda currently in the deciding phase (`current_deciding`); null when the payload omits it. */
+  decidingCount?: number | null;
   decisionDeposit: string;
   preparePeriod: string;
   decisionPeriod: string;

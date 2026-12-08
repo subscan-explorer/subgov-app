@@ -30,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const count = result.available ? Number(result.data.count ?? rows.length) : 0;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader kicker={chain.name} title={account ? `Preimages by ${shortAddr(account, 6)}` : "Preimages"} description="Preimages store the on-chain instructions for proposals. View their details or reclaim the deposit for a preimage you submitted when eligible." />
+      <PageHeader title={account ? `Preimages by ${shortAddr(account, 6)}` : "Preimages"} description="Preimages store the on-chain instructions for proposals. View their details or reclaim the deposit for a preimage you submitted when eligible." />
       {!result.available ? <PendingBackend result={result} issue={100} what="The preimage list" /> : rows.length === 0 ? <DataNotice kind="empty">No preimages on record.</DataNotice> : (
         <>
           <Panel className="divide-y divide-line">

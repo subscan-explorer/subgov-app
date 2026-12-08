@@ -20,7 +20,7 @@ const mocks={
  '@/components/wallet-extras':'export const ProxyNote=()=>null;',
  '@/hooks/use-chain-href':`${prefix} export const useChain=()=>e.chain; export const useChainFromUrl=()=>e.chain.id; export const useChainHref=()=>((p,x)=>p+'?'+new URLSearchParams({chain:e.chain.id,...Object.fromEntries(Object.entries(x??{}).filter(([,v])=>v!==undefined))}));`,
  '@/lib/vote':`${prefix} export * from ${JSON.stringify(new URL('lib/vote.ts',root).href)}; export const submitGovernanceTransaction=e.submit; export const submitReferendumVote=e.submit; export const submitDelegation=e.submit; export const submitUndelegation=e.submit; export const readAccountDelegations=async()=>[]; export const readVotingContext=async()=>e.context;`,
- '@/lib/chain-api':`${prefix} export const preconnectChainApi=()=>{}; export const getChainApi=(...args)=>new Promise((resolve,reject)=>e.chainReads.push({args,resolve,reject}));`,
+ '@/lib/chain-api':`${prefix} export const preconnectChainApi=()=>{}; export const withinChainTimeout=(read)=>read; export const getChainApi=(...args)=>new Promise((resolve,reject)=>e.chainReads.push({args,resolve,reject}));`,
  '@/lib/account-chain':`${prefix} export const readAccountVoting=(args)=>new Promise((resolve,reject)=>e.votingReads.push({args,resolve,reject}));`,
  '@/lib/gov-client':`${prefix} export const referendumBriefs=async()=>[]; export const receivedDelegations=(...args)=>new Promise((resolve,reject)=>e.delegatorReads.push({args,resolve,reject}));`,
  '@/components/preimage-actions':'export const PreimageDecode=()=>null;',

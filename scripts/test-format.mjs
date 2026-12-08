@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { blockSeconds, measuredClockSeconds } from "../src/lib/block-time.ts";
 import { decisionCurveThreshold, parseDecisionCurve } from "../src/lib/decision-curve.ts";
-import { excerptTitle, formatBaseUnits, formatBlockPeriod, formatDate, formatStatusLabel, planckToToken, statusTone } from "../src/lib/format.ts";
+import { excerptTitle, readableTitle, formatBaseUnits, formatBlockPeriod, formatDate, formatStatusLabel, planckToToken, statusTone } from "../src/lib/format.ts";
 import { isLiveReferendum } from "../src/lib/referendum-deadline.ts";
 import { referendumStatus } from "../src/lib/referendum-status.ts";
 import { decisionProgress, onChainReferendumDeadline, periodToMs, referendumDeadline } from "../src/lib/referendum-deadline.ts";
@@ -27,7 +27,7 @@ const pnpm = new URL("../node_modules/.pnpm/", import.meta.url);
 const jitiPackage = (await readdir(pnpm)).find((name) => name.startsWith("jiti@"));
 if (!jitiPackage) throw new Error("jiti is required to load track mapping in this test");
 const { createJiti } = await import(new URL(`${jitiPackage}/node_modules/jiti/lib/jiti.mjs`, pnpm));
-const { mapGovernanceTracks } = await createJiti(import.meta.url, {
+const { mapGovernanceTracks, withTrackActivity } = await createJiti(import.meta.url, {
   moduleCache: false,
   alias: { "@": fileURLToPath(new URL("../src", import.meta.url)) },
 }).import("../src/lib/referendum-tracks.ts");
@@ -114,6 +114,11 @@ assert.equal(statusTone("ExecutedFailed"), "bad");
 assert.equal(statusTone("Executed"), "good");
 assert.equal(formatStatusLabel("ExecutedFailed"), "Executed failed");
 
+assert.equal(readableTitle(["><>", null, "Anti-Scam Bounty"], "Bounty #1"), "Anti-Scam Bounty");
+assert.equal(readableTitle(["><>", "  ", undefined], "Bounty #7208"), "Bounty #7208", "punctuation-only titles fall back to the record id");
+assert.equal(readableTitle(["跨链桥"], "Bounty #2"), "跨链桥");
+assert.equal(readableTitle(["#42"], "Bounty #3"), "#42");
+
 const paseoTracks = mapGovernanceTracks({
   33: {
     name: "medium_spender",
@@ -138,6 +143,11 @@ assert.equal(paseoTracks[0].minSupport, "Linear Decreasing");
 assert.equal(paseoTracks[0].activeCount, null, "missing activity is not evidence of zero active referenda");
 assert.equal(mapGovernanceTracks([{ id: 1, active_count: 0 }])[0].activeCount, 0);
 assert.deepEqual(mapGovernanceTracks(null), []);
+const polkadotTracks = mapGovernanceTracks({ 1: { name: "whitelisted_caller", max_deciding: 100, current_deciding: 2 }, 32: { name: "small_spender", max_deciding: 50, current_deciding: 0 } });
+assert.equal(polkadotTracks[0].maxDeciding, 100);
+assert.equal(polkadotTracks[0].decidingCount, 2);
+assert.deepEqual(withTrackActivity(polkadotTracks, [{ trackId: 1 }, { trackId: 1 }, { trackId: 1 }]).map((track) => track.activeCount), [3, 0]);
+assert.equal(withTrackActivity(polkadotTracks, null)[0].activeCount, null, "an unreadable active list leaves activity unknown");
 assert.deepEqual(mapGovernanceTracks({ list: [{ id: 1, name: "whitelisted_caller", decision_period: 403200 }] }).map((track) => track.name), ["whitelisted_caller"]);
 
 assert.equal(blockSeconds("2.0304"), 2.0304);

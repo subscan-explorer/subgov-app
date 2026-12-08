@@ -86,6 +86,20 @@ export async function getChainApi(rpc: string, genesisHash: `0x${string}`): Prom
   return applySignedTransactionExtensions(api);
 }
 
+/**
+ * Bounds a chain read so a stalled RPC turns into an error the UI can show instead of a placeholder that
+ * never resolves. The connection itself times out after 45 s; this bounds the whole read, queries included.
+ */
+export function withinChainTimeout<T>(read: Promise<T>, ms = 90_000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    read,
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("The network did not respond in time. Try again shortly.")), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 /** Starts connecting in the background, e.g. when a signing dialog opens. */
 export function preconnectChainApi(rpc: string, genesisHash: `0x${string}`) {
   void getChainApi(rpc, genesisHash).catch(() => {});
