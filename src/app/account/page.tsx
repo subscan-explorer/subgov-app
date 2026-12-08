@@ -2,7 +2,6 @@
 
 import { useApp } from "@/components/app-state";
 import { CopyButton } from "@/components/copy-button";
-import { DataNotice } from "@/components/data-notice";
 import { AccountDelegations } from "@/components/undelegate";
 import { ArrowLink, Button, MetaItem, MetaList, ModuleHeader, PageHeader, Panel } from "@/components/ui";
 import { useChain, useChainHref } from "@/hooks/use-chain-href";
@@ -16,10 +15,11 @@ export default function Page() {
     return (
       <div className="flex flex-col gap-6">
         <PageHeader title="Account" />
-        <DataNotice kind="info" title="Connect your wallet">
-          Choose a wallet and account to review it here before signing any governance action.
-        </DataNotice>
-        <Button className="w-fit" size="lg" onClick={() => openWalletDialog()}>Connect wallet</Button>
+        <Panel padding="spacious" className="text-sm leading-6 text-mute">
+          <p className="mb-2 font-medium text-paper">Connect your wallet</p>
+          <p>Choose a wallet and account to review it here before signing any governance action.</p>
+          <Button className="mt-5 w-fit" size="lg" onClick={() => openWalletDialog()}>Connect wallet</Button>
+        </Panel>
       </div>
     );
   }

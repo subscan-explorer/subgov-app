@@ -7,7 +7,7 @@ import { ReferendumPost } from "@/components/referendum-post";
 import { ProposalRequests } from "@/components/proposal-requests";
 import { subsquareUrl } from "@/lib/governance-source";
 import { Addr, Curve, Markdown, Tally, Timeline, VoteDialog, VoteTable } from "@/components/gov";
-import { Badge, DetailLayout, MetaItem, MetaList, ModuleHeader, PageHeader, Panel, StatusBadge, TrackBadge } from "@/components/ui";
+import { Badge, CallName, DetailLayout, MetaItem, MetaList, ModuleHeader, PageHeader, Panel, StatusBadge, TrackBadge } from "@/components/ui";
 import { SubscanLink } from "@/components/subscan-link";
 import { PlaceDecisionDeposit, RefundReferendumDeposits } from "@/components/referendum-deposits";
 import { CallPanel, MetadataPanel, useReferendumOnChain } from "@/components/referendum-onchain";
@@ -115,10 +115,6 @@ export function ReferendumView({
             {onChain.error ? <p className="mt-2 text-xs text-mute">Current decision thresholds are unavailable: {onChain.error}</p> : !onChain.data && (r.status === "Deciding" || r.status === "Confirming") ? <p className="mt-2 text-xs text-mute" role="status">Reading current decision thresholds…</p> : null}
             {track?.minApprovalCurve || track?.minSupportCurve ? <div className="mt-4">
               <Curve approval={track?.minApprovalCurve} support={track?.minSupportCurve} progress={progress?.share} currentApproval={live.tally.approval} />
-              <div className="mt-1 flex justify-between text-xs font-medium text-mute">
-                <span>start</span>
-                <span>decision period</span>
-              </div>
             </div> : null}
             <div className="mt-5 flex flex-col items-start gap-2">
               <VoteDialog referendum={r} />
@@ -185,7 +181,7 @@ export function ReferendumView({
                   </SubscanLink>
                 ) : "—"
               } />
-              <MetaItem label="Call" value={r.call} />
+              <MetaItem label="Call" value={r.call ? <CallName value={r.call} /> : "—"} />
               {r.spendId ? (
                 <MetaItem
                   label="Treasury spend"
