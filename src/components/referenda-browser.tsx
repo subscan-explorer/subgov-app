@@ -42,13 +42,13 @@ export function ReferendaBrowser({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
         {filters.length ? (
-          <label className="flex items-center gap-2 text-xs text-mute">
+          <label className="flex w-full items-center gap-2 text-xs text-mute sm:w-auto">
             <span className="sr-only sm:not-sr-only">Status</span>
             <Select
               aria-label="Filter by status"
-              className="!h-9 w-auto !rounded-full !text-[13px]"
+              className="!h-11 min-w-0 flex-1 !rounded-full sm:!h-9 sm:w-auto sm:flex-none sm:!text-[13px]"
               value={status}
               onChange={(event) => go({ status: event.target.value })}
             >
@@ -57,11 +57,11 @@ export function ReferendaBrowser({
           </label>
         ) : null}
         {tracks.length ? (
-          <label className="flex items-center gap-2 text-xs text-mute">
+          <label className="flex w-full items-center gap-2 text-xs text-mute sm:w-auto">
             <span className="sr-only sm:not-sr-only">Track</span>
             <Select
               aria-label="Filter by track"
-              className="!h-9 w-auto !rounded-full !text-[13px]"
+              className="!h-11 min-w-0 flex-1 !rounded-full sm:!h-9 sm:w-auto sm:flex-none sm:!text-[13px]"
               value={track ?? ""}
               onChange={(event) => go({ track: event.target.value ? Number(event.target.value) : null })}
             >
@@ -71,7 +71,7 @@ export function ReferendaBrowser({
           </label>
         ) : null}
         <form
-          className="flex items-center gap-2"
+          className="flex w-full items-center gap-2 sm:w-auto"
           onSubmit={(event) => {
             event.preventDefault();
             const value = jump.trim().replace(/^#/, "");
@@ -92,7 +92,7 @@ export function ReferendaBrowser({
             value={jump}
             aria-invalid={jumpError ? true : undefined}
             aria-describedby={jumpError ? "referendum-jump-error" : undefined}
-            className="!h-9 !w-28 !rounded-full !text-[13px]"
+            className="!h-11 min-w-0 flex-1 !rounded-full sm:!h-9 sm:!w-28 sm:flex-none sm:!text-[13px]"
             onChange={(event) => { setJump(event.target.value); setJumpError(null); }}
           />
           <Button type="submit" size="sm" variant="line">Open</Button>

@@ -20,12 +20,12 @@
   --color-network-soft: rgb(15 15 15 / 0.05);
   --color-chart-approval: #0f0f0f;
   --color-link: #0070d6;
-  --color-aye: #6bc10e;
+  --color-aye: #22c55e;
   --color-nay: #ff475d;
   --color-abs: rgb(53 52 61 / 0.5);
   --color-live: #0085ff;
   --color-warning: #ffb600;
-  --color-success-text: #427900;
+  --color-success-text: #15803d;
   --color-error-text: #c92b42;
   --color-warning-text: #805e00;
   --shadow-module: 0px 2px 10px rgba(0, 0, 0, 0.05);
@@ -133,7 +133,7 @@ a.text-link:hover, a.text-link:focus-visible { text-decoration-color: currentCol
 .subscan-input { height: 44px; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-panel); padding: 5px 16px; font-size: 14px; color: var(--color-paper); }
 .subscan-input:focus { border-color: var(--color-brass); }
 textarea.subscan-input { display: block; height: auto; min-height: 112px; resize: vertical; line-height: 1.5; }
-.subscan-select { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--color-mute) 50%), linear-gradient(135deg, var(--color-mute) 50%, transparent 50%); background-position: calc(100% - 19px) 19px, calc(100% - 15px) 19px; background-size: 4px 4px; background-repeat: no-repeat; }
+.subscan-select { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--color-mute) 50%), linear-gradient(135deg, var(--color-mute) 50%, transparent 50%); background-position: calc(100% - 19px) calc(50% - 1px), calc(100% - 15px) calc(50% - 1px); background-size: 4px 4px; background-repeat: no-repeat; }
 .subscan-checkbox { width: 16px; height: 16px; flex: none; accent-color: var(--color-brass); cursor: pointer; }
 .subscan-checkbox:disabled { cursor: not-allowed; }
 /* Boundary.tsx; padding remains explicit for flush lists versus content modules. */
@@ -149,7 +149,7 @@ textarea.subscan-input { display: block; height: auto; min-height: 112px; resize
 }
 
 /* Accessible reading colors retain the source hues for charts and icons. */
-[data-theme="dark"] { --color-success-text: #91d64a; --color-error-text: #ff8190; --color-warning-text: #ffd365; }
+[data-theme="dark"] { --color-aye: #4ade80; --color-success-text: #4ade80; --color-error-text: #ff8190; --color-warning-text: #ffd365; }
 .text-aye { color: var(--color-success-text); }
 .text-nay { color: var(--color-error-text); }
 .text-warning { color: var(--color-warning-text); }
@@ -269,8 +269,8 @@ main#main-content { transition: opacity var(--dur-base) var(--ease-out); }
   --ov-ink: #16161b;
   --ov-prep: #c9ccd8;
   --ov-other: #e1e3ea;
-  --ov-aye: #5fb31a;
-  --ov-approval-bar: #478b12;
+  --ov-aye: var(--color-aye);
+  --ov-approval-bar: var(--color-aye);
   --ov-nay: #f2706b;
   --ov-accent-grad: linear-gradient(340.88deg, rgba(254, 56, 118, 0.519832) 8.41%, #D030DD 91.59%);
   --ov-accent-soft: #fbe9f7;
@@ -295,8 +295,8 @@ main#main-content { transition: opacity var(--dur-base) var(--ease-out); }
   --ov-ink: #f4f4f7;
   --ov-prep: #5d5c68;
   --ov-other: #403f49;
-  --ov-aye: #7fcf38;
-  --ov-approval-bar: #7fcf38;
+  --ov-aye: var(--color-aye);
+  --ov-approval-bar: var(--color-aye);
   --ov-nay: #ff8a85;
   --ov-accent-soft: rgba(208, 48, 221, 0.2);
   --ov-accent-ink: #f3b0f7;
@@ -463,9 +463,11 @@ main#main-content { transition: opacity var(--dur-base) var(--ease-out); }
 .explorer-chain-trigger:hover { opacity: 0.85; }
 .explorer-chain-mini { display: block; width: 22px; height: 22px; border: 0; border-radius: 50%; }
 .explorer-chain-chevron { color: var(--color-mute); }
-@media (max-width: 767px) { .explorer-chain-trigger { height: 44px; border-radius: 999px; } .explorer-chain-name { display: inline; max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+/* Phones show the logo and token symbol only; the full name is in the menu and the trigger label. */
+@media (max-width: 767px) { .explorer-chain-trigger { height: 44px; gap: 4px; padding: 0 8px 0 7px; border-radius: 999px; } .explorer-chain-name { display: none; } }
 .explorer-chain-symbol { display: none; font-weight: 600; }
 @media (max-width: 767px) { .explorer-chain-symbol { display: inline; } }
+@media (max-width: 374px) { .explorer-chain-symbol { display: none; } }
 .shell-circle { border-radius: 50%; background: var(--shell-pill); color: var(--color-paper); }
 .shell-circle:hover:not(:disabled) { background: var(--shell-pill); opacity: 0.85; }
 .shell-topbar .subscan-button-lg { min-height: 40px; padding: 0 18px; font-size: 13px; }
@@ -501,7 +503,7 @@ a.wallet-row:hover, button.wallet-row:hover:not(:disabled) { background: color-m
 .account-chip { display: inline-flex; height: 40px; max-width: 14rem; align-items: center; gap: 8px; border-radius: 999px; background: var(--shell-pill); padding: 0 12px 0 14px; color: var(--color-paper); font-size: 13px; transition: opacity var(--dur-fast) var(--ease-out); }
 .account-chip:hover { opacity: 0.85; }
 .account-chip-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--color-aye); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-aye) 20%, transparent); }
-@media (max-width: 767px) { .account-chip { height: 44px; } }
+@media (max-width: 767px) { .account-chip { height: 44px; max-width: 9rem; } }
 .copy-button { display: inline-grid; width: 26px; height: 26px; flex: none; place-items: center; border-radius: 999px; color: var(--color-mute); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 .copy-button:hover { background: var(--color-panel-2); color: var(--color-paper); }
 .copy-button.is-copied { color: var(--color-success-text); }
